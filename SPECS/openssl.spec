@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.1e
-Release: 34%{?dist}.6
+Release: 34%{?dist}.7
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -109,6 +109,13 @@ Patch106: openssl-1.0.1e-cve-2014-3511.patch
 Patch110: openssl-1.0.1e-cve-2014-3567.patch
 Patch111: openssl-1.0.1e-cve-2014-3513.patch
 Patch112: openssl-1.0.1e-fallback-scsv.patch
+Patch114: openssl-1.0.1e-cve-2014-3570.patch
+Patch115: openssl-1.0.1e-cve-2014-3571.patch
+Patch116: openssl-1.0.1e-cve-2014-3572.patch
+Patch117: openssl-1.0.1e-cve-2014-8275.patch
+Patch118: openssl-1.0.1e-cve-2015-0204.patch
+Patch119: openssl-1.0.1e-cve-2015-0205.patch
+Patch120: openssl-1.0.1e-cve-2015-0206.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -249,6 +256,13 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch110 -p1 -b .ticket-leak
 %patch111 -p1 -b .srtp-leak
 %patch112 -p1 -b .fallback-scsv
+%patch114 -p1 -b .bn-sqr
+%patch115 -p1 -b .dtls1-reads
+%patch116 -p1 -b .ecdh-downgrade
+%patch117 -p1 -b .cert-fingerprint
+%patch118 -p1 -b .rsa-ephemeral
+%patch119 -p1 -b .dh-unauthenticated
+%patch120 -p1 -b .dtls-rec-leak
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -512,6 +526,16 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Tue Jan 13 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-34.7
+- fix CVE-2014-3570 - incorrect computation in BN_sqr()
+- fix CVE-2014-3571 - possible crash in dtls1_get_record()
+- fix CVE-2014-3572 - possible downgrade of ECDH ciphersuite to non-PFS state
+- fix CVE-2014-8275 - various certificate fingerprint issues
+- fix CVE-2015-0204 - remove support for RSA ephemeral keys for non-export
+  ciphersuites and on server
+- fix CVE-2015-0205 - do not allow unauthenticated client DH certificate
+- fix CVE-2015-0206 - possible memory leak when buffering DTLS records
+
 * Wed Oct 15 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-34.6
 - fix CVE-2014-3567 - memory leak when handling session tickets
 - fix CVE-2014-3513 - memory leak in srtp support
