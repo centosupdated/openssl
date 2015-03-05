@@ -78,8 +78,8 @@ diff -up openssl-1.0.1e/doc/ssl/SSL_CTX_set_mode.pod.fallback-scsv openssl-1.0.1
  
  =head1 RETURN VALUES
 diff -up openssl-1.0.1e/ssl/dtls1.h.fallback-scsv openssl-1.0.1e/ssl/dtls1.h
---- openssl-1.0.1e/ssl/dtls1.h.fallback-scsv	2014-10-15 14:39:30.862907615 +0200
-+++ openssl-1.0.1e/ssl/dtls1.h	2014-10-15 14:39:30.973910121 +0200
+--- openssl-1.0.1e/ssl/dtls1.h.fallback-scsv	2014-10-15 14:45:25.492913542 +0200
++++ openssl-1.0.1e/ssl/dtls1.h	2014-10-15 14:45:25.596915890 +0200
 @@ -84,6 +84,8 @@ extern "C" {
  #endif
  
@@ -95,8 +95,8 @@ diff -up openssl-1.0.1e/ssl/dtls1.h.fallback-scsv openssl-1.0.1e/ssl/dtls1.h
  #endif
 -
 diff -up openssl-1.0.1e/ssl/d1_lib.c.fallback-scsv openssl-1.0.1e/ssl/d1_lib.c
---- openssl-1.0.1e/ssl/d1_lib.c.fallback-scsv	2014-10-15 14:39:30.911908721 +0200
-+++ openssl-1.0.1e/ssl/d1_lib.c	2014-10-15 14:39:30.973910121 +0200
+--- openssl-1.0.1e/ssl/d1_lib.c.fallback-scsv	2014-10-15 14:45:25.539914603 +0200
++++ openssl-1.0.1e/ssl/d1_lib.c	2014-10-15 14:45:25.596915890 +0200
 @@ -263,6 +263,16 @@ long dtls1_ctrl(SSL *s, int cmd, long la
  	case DTLS_CTRL_LISTEN:
  		ret = dtls1_listen(s, parg);
@@ -116,7 +116,7 @@ diff -up openssl-1.0.1e/ssl/d1_lib.c.fallback-scsv openssl-1.0.1e/ssl/d1_lib.c
  		ret = ssl3_ctrl(s, cmd, larg, parg);
 diff -up openssl-1.0.1e/ssl/ssl_err.c.fallback-scsv openssl-1.0.1e/ssl/ssl_err.c
 --- openssl-1.0.1e/ssl/ssl_err.c.fallback-scsv	2013-02-11 16:26:04.000000000 +0100
-+++ openssl-1.0.1e/ssl/ssl_err.c	2014-10-15 14:39:30.973910121 +0200
++++ openssl-1.0.1e/ssl/ssl_err.c	2014-10-15 14:45:25.596915890 +0200
 @@ -382,6 +382,7 @@ static ERR_STRING_DATA SSL_str_reasons[]
  {ERR_REASON(SSL_R_HTTPS_PROXY_REQUEST)   ,"https proxy request"},
  {ERR_REASON(SSL_R_HTTP_REQUEST)          ,"http request"},
@@ -134,8 +134,8 @@ diff -up openssl-1.0.1e/ssl/ssl_err.c.fallback-scsv openssl-1.0.1e/ssl/ssl_err.c
  {ERR_REASON(SSL_R_TLSV1_ALERT_INTERNAL_ERROR),"tlsv1 alert internal error"},
  {ERR_REASON(SSL_R_TLSV1_ALERT_NO_RENEGOTIATION),"tlsv1 alert no renegotiation"},
 diff -up openssl-1.0.1e/ssl/ssl.h.fallback-scsv openssl-1.0.1e/ssl/ssl.h
---- openssl-1.0.1e/ssl/ssl.h.fallback-scsv	2014-10-15 14:39:30.940909375 +0200
-+++ openssl-1.0.1e/ssl/ssl.h	2014-10-15 14:41:46.174962343 +0200
+--- openssl-1.0.1e/ssl/ssl.h.fallback-scsv	2014-10-15 14:45:25.588915709 +0200
++++ openssl-1.0.1e/ssl/ssl.h	2014-10-15 14:47:04.423146935 +0200
 @@ -638,6 +638,10 @@ struct ssl_session_st
   * TLS only.)  "Released" buffers are put onto a free-list in the context
   * or just freed (depending on the context's setting for freelist_max_len). */
@@ -155,8 +155,8 @@ diff -up openssl-1.0.1e/ssl/ssl.h.fallback-scsv openssl-1.0.1e/ssl/ssl.h
  
  #define SSL_ERROR_NONE			0
  #define SSL_ERROR_SSL			1
-@@ -1565,6 +1570,8 @@ DECLARE_PEM_rw(SSL_SESSION, SSL_SESSION)
- 
+@@ -1566,6 +1571,8 @@ DECLARE_PEM_rw(SSL_SESSION, SSL_SESSION)
+ #define SSL_CTRL_SET_ECDH_AUTO			94
  #define SSL_CTRL_GET_SERVER_TMP_KEY		109
  
 +#define SSL_CTRL_CHECK_PROTO_VERSION		119
@@ -164,7 +164,7 @@ diff -up openssl-1.0.1e/ssl/ssl.h.fallback-scsv openssl-1.0.1e/ssl/ssl.h
  #define DTLSv1_get_timeout(ssl, arg) \
  	SSL_ctrl(ssl,DTLS_CTRL_GET_TIMEOUT,0, (void *)arg)
  #define DTLSv1_handle_timeout(ssl) \
-@@ -2298,6 +2305,7 @@ void ERR_load_SSL_strings(void);
+@@ -2304,6 +2311,7 @@ void ERR_load_SSL_strings(void);
  #define SSL_R_HTTPS_PROXY_REQUEST			 155
  #define SSL_R_HTTP_REQUEST				 156
  #define SSL_R_ILLEGAL_PADDING				 283
@@ -172,7 +172,7 @@ diff -up openssl-1.0.1e/ssl/ssl.h.fallback-scsv openssl-1.0.1e/ssl/ssl.h
  #define SSL_R_INCONSISTENT_COMPRESSION			 340
  #define SSL_R_INVALID_CHALLENGE_LENGTH			 158
  #define SSL_R_INVALID_COMMAND				 280
-@@ -2444,6 +2452,7 @@ void ERR_load_SSL_strings(void);
+@@ -2450,6 +2458,7 @@ void ERR_load_SSL_strings(void);
  #define SSL_R_TLSV1_ALERT_DECRYPTION_FAILED		 1021
  #define SSL_R_TLSV1_ALERT_DECRYPT_ERROR			 1051
  #define SSL_R_TLSV1_ALERT_EXPORT_RESTRICTION		 1060
@@ -181,8 +181,8 @@ diff -up openssl-1.0.1e/ssl/ssl.h.fallback-scsv openssl-1.0.1e/ssl/ssl.h
  #define SSL_R_TLSV1_ALERT_INTERNAL_ERROR		 1080
  #define SSL_R_TLSV1_ALERT_NO_RENEGOTIATION		 1100
 diff -up openssl-1.0.1e/ssl/ssl_lib.c.fallback-scsv openssl-1.0.1e/ssl/ssl_lib.c
---- openssl-1.0.1e/ssl/ssl_lib.c.fallback-scsv	2014-10-15 14:39:30.912908743 +0200
-+++ openssl-1.0.1e/ssl/ssl_lib.c	2014-10-15 14:39:30.975910166 +0200
+--- openssl-1.0.1e/ssl/ssl_lib.c.fallback-scsv	2014-10-15 14:45:25.589915731 +0200
++++ openssl-1.0.1e/ssl/ssl_lib.c	2014-10-15 14:45:25.597915912 +0200
 @@ -1383,6 +1383,8 @@ int ssl_cipher_list_to_bytes(SSL *s,STAC
  
  	if (sk == NULL) return(0);
@@ -289,8 +289,8 @@ diff -up openssl-1.0.1e/ssl/ssl_lib.c.fallback-scsv openssl-1.0.1e/ssl/ssl_lib.c
  		p+=n;
  		if (c != NULL)
 diff -up openssl-1.0.1e/ssl/ssl3.h.fallback-scsv openssl-1.0.1e/ssl/ssl3.h
---- openssl-1.0.1e/ssl/ssl3.h.fallback-scsv	2014-10-15 14:39:30.949909579 +0200
-+++ openssl-1.0.1e/ssl/ssl3.h	2014-10-15 14:39:30.975910166 +0200
+--- openssl-1.0.1e/ssl/ssl3.h.fallback-scsv	2014-10-15 14:45:25.570915303 +0200
++++ openssl-1.0.1e/ssl/ssl3.h	2014-10-15 14:45:25.598915935 +0200
 @@ -128,9 +128,14 @@
  extern "C" {
  #endif
@@ -308,8 +308,8 @@ diff -up openssl-1.0.1e/ssl/ssl3.h.fallback-scsv openssl-1.0.1e/ssl/ssl3.h
  #define SSL3_CK_RSA_NULL_SHA			0x03000002
  #define SSL3_CK_RSA_RC4_40_MD5 			0x03000003
 diff -up openssl-1.0.1e/ssl/s2_lib.c.fallback-scsv openssl-1.0.1e/ssl/s2_lib.c
---- openssl-1.0.1e/ssl/s2_lib.c.fallback-scsv	2014-10-15 14:39:30.901908495 +0200
-+++ openssl-1.0.1e/ssl/s2_lib.c	2014-10-15 14:39:30.975910166 +0200
+--- openssl-1.0.1e/ssl/s2_lib.c.fallback-scsv	2014-10-15 14:45:25.526914309 +0200
++++ openssl-1.0.1e/ssl/s2_lib.c	2014-10-15 14:45:25.598915935 +0200
 @@ -391,6 +391,8 @@ long ssl2_ctrl(SSL *s, int cmd, long lar
  	case SSL_CTRL_GET_SESSION_REUSED:
  		ret=s->hit;
@@ -330,7 +330,7 @@ diff -up openssl-1.0.1e/ssl/s2_lib.c.fallback-scsv openssl-1.0.1e/ssl/s2_lib.c
  		p[2]=((unsigned char)(l     ))&0xFF;
 diff -up openssl-1.0.1e/ssl/s23_clnt.c.fallback-scsv openssl-1.0.1e/ssl/s23_clnt.c
 --- openssl-1.0.1e/ssl/s23_clnt.c.fallback-scsv	2013-02-11 16:26:04.000000000 +0100
-+++ openssl-1.0.1e/ssl/s23_clnt.c	2014-10-15 14:39:30.975910166 +0200
++++ openssl-1.0.1e/ssl/s23_clnt.c	2014-10-15 14:45:25.598915935 +0200
 @@ -715,6 +715,9 @@ static int ssl23_get_server_hello(SSL *s
  			goto err;
  			}
@@ -342,8 +342,8 @@ diff -up openssl-1.0.1e/ssl/s23_clnt.c.fallback-scsv openssl-1.0.1e/ssl/s23_clnt
  			{
  			/* fatal alert */
 diff -up openssl-1.0.1e/ssl/s23_srvr.c.fallback-scsv openssl-1.0.1e/ssl/s23_srvr.c
---- openssl-1.0.1e/ssl/s23_srvr.c.fallback-scsv	2014-10-15 14:39:30.966909962 +0200
-+++ openssl-1.0.1e/ssl/s23_srvr.c	2014-10-15 14:39:30.976910188 +0200
+--- openssl-1.0.1e/ssl/s23_srvr.c.fallback-scsv	2014-10-15 14:45:25.584915619 +0200
++++ openssl-1.0.1e/ssl/s23_srvr.c	2014-10-15 14:45:25.598915935 +0200
 @@ -421,6 +421,9 @@ int ssl23_get_client_hello(SSL *s)
  			}
  		}
@@ -356,7 +356,7 @@ diff -up openssl-1.0.1e/ssl/s23_srvr.c.fallback-scsv openssl-1.0.1e/ssl/s23_srvr
  		{
 diff -up openssl-1.0.1e/ssl/s3_enc.c.fallback-scsv openssl-1.0.1e/ssl/s3_enc.c
 --- openssl-1.0.1e/ssl/s3_enc.c.fallback-scsv	2013-02-11 16:26:04.000000000 +0100
-+++ openssl-1.0.1e/ssl/s3_enc.c	2014-10-15 14:39:30.976910188 +0200
++++ openssl-1.0.1e/ssl/s3_enc.c	2014-10-15 14:45:25.598915935 +0200
 @@ -892,7 +892,7 @@ int ssl3_alert_code(int code)
  	case SSL_AD_BAD_CERTIFICATE_STATUS_RESPONSE: return(SSL3_AD_HANDSHAKE_FAILURE);
  	case SSL_AD_BAD_CERTIFICATE_HASH_VALUE: return(SSL3_AD_HANDSHAKE_FAILURE);
@@ -367,9 +367,9 @@ diff -up openssl-1.0.1e/ssl/s3_enc.c.fallback-scsv openssl-1.0.1e/ssl/s3_enc.c
  	}
 -
 diff -up openssl-1.0.1e/ssl/s3_lib.c.fallback-scsv openssl-1.0.1e/ssl/s3_lib.c
---- openssl-1.0.1e/ssl/s3_lib.c.fallback-scsv	2014-10-15 14:39:30.941909398 +0200
-+++ openssl-1.0.1e/ssl/s3_lib.c	2014-10-15 14:39:30.976910188 +0200
-@@ -3388,6 +3388,33 @@ long ssl3_ctrl(SSL *s, int cmd, long lar
+--- openssl-1.0.1e/ssl/s3_lib.c.fallback-scsv	2014-10-15 14:45:25.590915754 +0200
++++ openssl-1.0.1e/ssl/s3_lib.c	2014-10-15 14:45:25.599915957 +0200
+@@ -3394,6 +3394,33 @@ long ssl3_ctrl(SSL *s, int cmd, long lar
  			EVP_PKEY_free(ptmp);
  			return 0;
  			}
@@ -403,7 +403,7 @@ diff -up openssl-1.0.1e/ssl/s3_lib.c.fallback-scsv openssl-1.0.1e/ssl/s3_lib.c
  	default:
  		break;
  		}
-@@ -3747,6 +3774,7 @@ long ssl3_ctx_callback_ctrl(SSL_CTX *ctx
+@@ -3759,6 +3786,7 @@ long ssl3_ctx_callback_ctrl(SSL_CTX *ctx
  		break;
  #endif
  #endif
@@ -411,14 +411,14 @@ diff -up openssl-1.0.1e/ssl/s3_lib.c.fallback-scsv openssl-1.0.1e/ssl/s3_lib.c
  	default:
  		return(0);
  		}
-@@ -4317,4 +4345,3 @@ long ssl_get_algorithm2(SSL *s)
+@@ -4337,4 +4365,3 @@ long ssl_get_algorithm2(SSL *s)
  		return SSL_HANDSHAKE_MAC_SHA256 | TLS1_PRF_SHA256;
  	return alg2;
  	}
 -		
 diff -up openssl-1.0.1e/ssl/tls1.h.fallback-scsv openssl-1.0.1e/ssl/tls1.h
---- openssl-1.0.1e/ssl/tls1.h.fallback-scsv	2014-10-15 14:39:30.775905650 +0200
-+++ openssl-1.0.1e/ssl/tls1.h	2014-10-15 14:39:30.976910188 +0200
+--- openssl-1.0.1e/ssl/tls1.h.fallback-scsv	2014-10-15 14:45:25.382911058 +0200
++++ openssl-1.0.1e/ssl/tls1.h	2014-10-15 14:45:25.599915957 +0200
 @@ -159,17 +159,19 @@ extern "C" {
  
  #define TLS1_ALLOW_EXPERIMENTAL_CIPHERSUITES	0
@@ -454,8 +454,8 @@ diff -up openssl-1.0.1e/ssl/tls1.h.fallback-scsv openssl-1.0.1e/ssl/tls1.h
  #define TLS1_AD_NO_RENEGOTIATION	100
  /* codes 110-114 are from RFC3546 */
 diff -up openssl-1.0.1e/ssl/t1_enc.c.fallback-scsv openssl-1.0.1e/ssl/t1_enc.c
---- openssl-1.0.1e/ssl/t1_enc.c.fallback-scsv	2014-10-15 14:39:30.936909285 +0200
-+++ openssl-1.0.1e/ssl/t1_enc.c	2014-10-15 14:39:30.977910211 +0200
+--- openssl-1.0.1e/ssl/t1_enc.c.fallback-scsv	2014-10-15 14:45:25.557915009 +0200
++++ openssl-1.0.1e/ssl/t1_enc.c	2014-10-15 14:45:25.599915957 +0200
 @@ -1265,6 +1265,7 @@ int tls1_alert_code(int code)
  	case SSL_AD_BAD_CERTIFICATE_STATUS_RESPONSE: return(TLS1_AD_BAD_CERTIFICATE_STATUS_RESPONSE);
  	case SSL_AD_BAD_CERTIFICATE_HASH_VALUE: return(TLS1_AD_BAD_CERTIFICATE_HASH_VALUE);

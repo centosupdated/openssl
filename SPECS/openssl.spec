@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.1e
-Release: 34%{?dist}.7
+Release: 42%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -40,7 +40,7 @@ Source11: README.FIPS
 Source12: ec_curve.c
 Source13: ectest.c
 # Build changes
-Patch1: openssl-1.0.1-beta2-rpmbuild.patch
+Patch1: openssl-1.0.1e-rpmbuild.patch
 Patch2: openssl-1.0.1e-defaults.patch
 Patch4: openssl-1.0.0-beta5-enginesdir.patch
 Patch5: openssl-0.9.8a-no-rpath.patch
@@ -48,6 +48,8 @@ Patch6: openssl-0.9.8b-test-use-localhost.patch
 Patch7: openssl-1.0.0-timezone.patch
 Patch8: openssl-1.0.1c-perlfind.patch
 Patch9: openssl-1.0.1c-aliasing.patch
+# This patch must be applied first
+Patch10: openssl-1.0.1e-ppc-asm-update.patch
 # Bug fixes
 Patch23: openssl-1.0.1c-default-paths.patch
 Patch24: openssl-1.0.1e-issuer-hash.patch
@@ -82,7 +84,10 @@ Patch76: openssl-1.0.1e-new-fips-reqs.patch
 Patch77: openssl-1.0.1e-weak-ciphers.patch
 Patch78: openssl-1.0.1e-3des-strength.patch
 Patch79: openssl-1.0.1e-req-keylen.patch
+Patch41: openssl-1.0.1e-ssl2-no-ec.patch
+Patch42: openssl-1.0.1e-enc-fail.patch
 # Backported fixes including security fixes
+Patch80: openssl-1.0.1e-evp-wrap.patch
 Patch81: openssl-1.0.1-beta2-padlock64.patch
 Patch82: openssl-1.0.1e-backports.patch
 Patch83: openssl-1.0.1e-bad-mac.patch
@@ -99,6 +104,7 @@ Patch93: openssl-1.0.1e-cve-2014-0198.patch
 Patch94: openssl-1.0.1e-cve-2014-0221.patch
 Patch95: openssl-1.0.1e-cve-2014-0224.patch
 Patch96: openssl-1.0.1e-cve-2014-3470.patch
+Patch97: openssl-1.0.1e-dtls-ecc-ext.patch
 Patch100: openssl-1.0.1e-cve-2014-3505.patch
 Patch101: openssl-1.0.1e-cve-2014-3506.patch
 Patch102: openssl-1.0.1e-cve-2014-3507.patch
@@ -106,9 +112,13 @@ Patch103: openssl-1.0.1e-cve-2014-3508.patch
 Patch104: openssl-1.0.1e-cve-2014-3509.patch
 Patch105: openssl-1.0.1e-cve-2014-3510.patch
 Patch106: openssl-1.0.1e-cve-2014-3511.patch
+Patch107: openssl-1.0.1e-doc-ciphersuites.patch
+Patch108: openssl-1.0.1e-sn-case.patch
+Patch109: openssl-1.0.1e-ecdh-auto.patch
 Patch110: openssl-1.0.1e-cve-2014-3567.patch
 Patch111: openssl-1.0.1e-cve-2014-3513.patch
 Patch112: openssl-1.0.1e-fallback-scsv.patch
+Patch113: openssl-1.0.1e-copy-algo.patch
 Patch114: openssl-1.0.1e-cve-2014-3570.patch
 Patch115: openssl-1.0.1e-cve-2014-3571.patch
 Patch116: openssl-1.0.1e-cve-2014-3572.patch
@@ -116,6 +126,7 @@ Patch117: openssl-1.0.1e-cve-2014-8275.patch
 Patch118: openssl-1.0.1e-cve-2015-0204.patch
 Patch119: openssl-1.0.1e-cve-2015-0205.patch
 Patch120: openssl-1.0.1e-cve-2015-0206.patch
+Patch121: openssl-1.0.1e-cc-reqs.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -187,6 +198,7 @@ from other formats to the formats used by the OpenSSL toolkit.
 
 cp %{SOURCE12} %{SOURCE13} crypto/ec/
 
+%patch10 -p1 -b .ppc-asm
 %patch1 -p1 -b .rpmbuild
 %patch2 -p1 -b .defaults
 %patch4 -p1 -b .enginesdir %{?_rawbuild}
@@ -228,7 +240,10 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch77 -p1 -b .weak-ciphers
 %patch78 -p1 -b .3des-strength
 %patch79 -p1 -b .keylen
+%patch41 -p1 -b .ssl2-noec
+%patch42 -p1 -b .enc-fail
 
+%patch80 -p1 -b .wrap
 %patch81 -p1 -b .padlock64
 %patch82 -p1 -b .backports
 %patch71 -p1 -b .manfix
@@ -246,6 +261,7 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch94 -p1 -b .dtls1-dos
 %patch95 -p1 -b .keying-mitm
 %patch96 -p1 -b .anon-ecdh-dos
+%patch97 -p1 -b .dtls-ecc-ext
 %patch100 -p1 -b .dtls-doublefree
 %patch101 -p1 -b .dtls-sizechecks
 %patch102 -p1 -b .dtls-memleak
@@ -253,9 +269,13 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch104 -p1 -b .tlsext-race
 %patch105 -p1 -b .adh-dos
 %patch106 -p1 -b .frag-downgrade
+%patch107 -p1 -b .doc-ciphersuites
+%patch108 -p1 -b .sn-case
+%patch109 -p1 -b .ecdh-auto
 %patch110 -p1 -b .ticket-leak
 %patch111 -p1 -b .srtp-leak
 %patch112 -p1 -b .fallback-scsv
+%patch113 -p1 -b .copy-algo
 %patch114 -p1 -b .bn-sqr
 %patch115 -p1 -b .dtls1-reads
 %patch116 -p1 -b .ecdh-downgrade
@@ -263,6 +283,7 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch118 -p1 -b .rsa-ephemeral
 %patch119 -p1 -b .dh-unauthenticated
 %patch120 -p1 -b .dtls-rec-leak
+%patch121 -p1 -b .cc-reqs
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -306,8 +327,11 @@ sslarch=linux-armv4
 %ifarch sh3 sh4
 sslarch=linux-generic32
 %endif
-%ifarch %{power64}
+%ifarch ppc64 ppc64p7
 sslarch=linux-ppc64
+%endif
+%ifarch ppc64le
+sslarch="linux-ppc64le"
 %endif
 
 # ia64, x86_64, ppc are OK by default
@@ -526,7 +550,11 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
-* Tue Jan 13 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-34.7
+* Thu Jan 15 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42
+- test in the non-FIPS RSA keygen for minimal distance of p and q
+  similarly to the FIPS RSA keygen
+
+* Tue Jan 13 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-41
 - fix CVE-2014-3570 - incorrect computation in BN_sqr()
 - fix CVE-2014-3571 - possible crash in dtls1_get_record()
 - fix CVE-2014-3572 - possible downgrade of ECDH ciphersuite to non-PFS state
@@ -536,13 +564,38 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 - fix CVE-2015-0205 - do not allow unauthenticated client DH certificate
 - fix CVE-2015-0206 - possible memory leak when buffering DTLS records
 
-* Wed Oct 15 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-34.6
+* Tue Oct 21 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-40
+- use FIPS approved method for computation of d in RSA
+- copy digest algorithm when handling SNI context switch
+
+* Wed Oct 15 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-39
 - fix CVE-2014-3567 - memory leak when handling session tickets
 - fix CVE-2014-3513 - memory leak in srtp support
 - add support for fallback SCSV to partially mitigate CVE-2014-3566
   (padding attack on SSL3)
 
-* Fri Aug  8 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-34.4
+* Wed Sep 24 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-38
+- do FIPS algorithm selftest before the integrity check
+
+* Thu Sep 18 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-37
+- add support for RFC 5649 (#1119738)
+- do not pass the FIPS integrity check if the .hmac files are empty (#1128849)
+- add ECC TLS extensions to DTLS (#1119803)
+- do not send ECC ciphersuites in SSLv2 client hello (#1090955)
+- properly propagate encryption failure in BIO_f_cipher (#1072439)
+- fix CVE-2014-0224 fix that broke EAP-FAST session resumption support
+- improve documentation of ciphersuites - patch by Hubert Kario (#1108026)
+- use case insensitive comparison for servername in s_server (#1081163)
+- add support for automatic ECDH curve selection on server (#1080128)
+- FIPS mode: make the limitations on DSA, DH, and RSA keygen
+  length enforced only if OPENSSL_ENFORCE_MODULUS_BITS environment
+  variable is set
+
+* Wed Aug 13 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-36
+- add support for ppc64le architecture
+- add Power 8 optimalizations
+
+* Fri Aug  8 2014 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-35
 - fix CVE-2014-3505 - doublefree in DTLS packet processing
 - fix CVE-2014-3506 - avoid memory exhaustion in DTLS
 - fix CVE-2014-3507 - avoid memory leak in DTLS
