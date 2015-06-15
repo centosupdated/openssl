@@ -1350,10 +1350,10 @@ diff -up openssl-1.0.1e/crypto/rand/rand_lib.c.fips-reqs openssl-1.0.1e/crypto/r
 +	if (do_lock)
 +		{
 +		CRYPTO_w_lock(CRYPTO_LOCK_RAND);
-+		crypto_lock_rand = 1;
 +		CRYPTO_w_lock(CRYPTO_LOCK_RAND2);
 +		CRYPTO_THREADID_current(&locking_threadid);
 +		CRYPTO_w_unlock(CRYPTO_LOCK_RAND2);
++		crypto_lock_rand = 1;
 +		}
 +	return do_lock;
 +	}
