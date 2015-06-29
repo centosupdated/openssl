@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.1e
-Release: 42%{?dist}.8
+Release: 42%{?dist}.9
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -576,6 +576,9 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Tue Jun 23 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.9
+- fix the CVE-2015-1791 fix (broken server side renegotiation)
+
 * Thu Jun 11 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.8
 - improved fix for CVE-2015-1791
 - add missing parts of CVE-2015-0209 fix for corectness although unexploitable
