@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.1e
-Release: 42%{?dist}.9
+Release: 51%{?dist}.1
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -140,6 +140,9 @@ Patch131: openssl-1.0.1e-cve-2015-1789.patch
 Patch132: openssl-1.0.1e-cve-2015-1790.patch
 Patch133: openssl-1.0.1e-cve-2015-1791.patch
 Patch134: openssl-1.0.1e-cve-2015-1792.patch
+Patch135: openssl-1.0.1e-cve-2015-3194.patch
+Patch136: openssl-1.0.1e-cve-2015-3195.patch
+Patch137: openssl-1.0.1e-cve-2015-3196.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -310,6 +313,9 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch132 -p1 -b .missing-content
 %patch133 -p1 -b .ticket-race
 %patch134 -p1 -b .unknown-hash
+%patch135 -p1 -b .pss-check
+%patch136 -p1 -b .combine-leak
+%patch137 -p1 -b .psk-identity
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -576,34 +582,41 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
-* Tue Jun 23 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.9
+* Fri Dec  4 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.1
+- fix CVE-2015-3194 - certificate verify crash with missing PSS parameter
+- fix CVE-2015-3195 - X509_ATTRIBUTE memory leak
+- fix CVE-2015-3196 - race condition when handling PSK identity hint
+
+* Tue Jun 23 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51
 - fix the CVE-2015-1791 fix (broken server side renegotiation)
 
-* Thu Jun 11 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.8
+* Thu Jun 11 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-50
 - improved fix for CVE-2015-1791
 - add missing parts of CVE-2015-0209 fix for corectness although unexploitable
 
-* Tue Jun  9 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.7
+* Tue Jun  9 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-49
 - fix CVE-2014-8176 - invalid free in DTLS buffering code
 - fix CVE-2015-1789 - out-of-bounds read in X509_cmp_time
 - fix CVE-2015-1790 - PKCS7 crash with missing EncryptedContent
 - fix CVE-2015-1791 - race condition handling NewSessionTicket
 - fix CVE-2015-1792 - CMS verify infinite loop with unknown hash function
+
+* Wed Jun  3 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-48
 - fix CVE-2015-3216 - regression in RAND locking that can cause segfaults on
   read in multithreaded applications
 
-* Mon May 25 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.6
+* Mon May 25 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-47
 - fix CVE-2015-4000 - prevent the logjam attack on client - restrict
   the DH key size to at least 768 bits (limit will be increased in future)
 
-* Thu Mar 26 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.5
+* Wed Mar 25 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-46
 - drop the AES-GCM restriction of 2^32 operations because the IV is
   always 96 bits (32 bit fixed field + 64 bit invocation field)
 
-* Thu Mar 19 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.4
+* Thu Mar 19 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-45
 - update fix for CVE-2015-0287 to what was released upstream
 
-* Wed Mar 18 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.3
+* Wed Mar 18 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-44
 - fix CVE-2015-0209 - potential use after free in d2i_ECPrivateKey()
 - fix CVE-2015-0286 - improper handling of ASN.1 boolean comparison
 - fix CVE-2015-0287 - ASN.1 structure reuse decoding memory corruption
@@ -612,7 +625,7 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 - fix CVE-2015-0292 - integer underflow in base64 decoder
 - fix CVE-2015-0293 - triggerable assert in SSLv2 server
 
-* Mon Mar 16 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.2
+* Mon Mar 16 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-43
 - fix broken error detection when unwrapping unpadded key
 
 * Mon Mar  2 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-42.1
