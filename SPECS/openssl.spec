@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.1e
-Release: 51%{?dist}.1
+Release: 51%{?dist}.2
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -143,6 +143,7 @@ Patch134: openssl-1.0.1e-cve-2015-1792.patch
 Patch135: openssl-1.0.1e-cve-2015-3194.patch
 Patch136: openssl-1.0.1e-cve-2015-3195.patch
 Patch137: openssl-1.0.1e-cve-2015-3196.patch
+Patch138: openssl-1.0.1e-cve-2015-7575.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -316,6 +317,7 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch135 -p1 -b .pss-check
 %patch136 -p1 -b .combine-leak
 %patch137 -p1 -b .psk-identity
+%patch138 -p1 -b .no-md5-tls
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -582,6 +584,9 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Mon Dec 21 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.2
+- fix CVE-2015-7575 - disallow use of MD5 in TLS1.2
+
 * Fri Dec  4 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.1
 - fix CVE-2015-3194 - certificate verify crash with missing PSS parameter
 - fix CVE-2015-3195 - X509_ATTRIBUTE memory leak
