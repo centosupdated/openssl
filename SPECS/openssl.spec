@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.1e
-Release: 51%{?dist}.2
+Release: 51%{?dist}.4
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -144,6 +144,11 @@ Patch135: openssl-1.0.1e-cve-2015-3194.patch
 Patch136: openssl-1.0.1e-cve-2015-3195.patch
 Patch137: openssl-1.0.1e-cve-2015-3196.patch
 Patch138: openssl-1.0.1e-cve-2015-7575.patch
+Patch142: openssl-1.0.1e-cve-2015-3197.patch
+Patch143: openssl-1.0.1e-disable-sslv2.patch
+Patch144: openssl-1.0.1e-cve-2016-0702.patch
+Patch145: openssl-1.0.1e-cve-2016-0705.patch
+Patch146: openssl-1.0.1e-cve-2016-0797.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -318,6 +323,11 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch136 -p1 -b .combine-leak
 %patch137 -p1 -b .psk-identity
 %patch138 -p1 -b .no-md5-tls
+%patch142 -p1 -b .ssl2-ciphers
+%patch143 -p1 -b .disable-sslv2
+%patch144 -p1 -b .rsa-const
+%patch145 -p1 -b .dsa-doublefree
+%patch146 -p1 -b .bn-hex
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -584,6 +594,15 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Wed Feb 24 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.4
+- fix CVE-2016-0702 - side channel attack on modular exponentiation
+- fix CVE-2016-0705 - double-free in DSA private key parsing
+- fix CVE-2016-0797 - heap corruption in BN_hex2bn and BN_dec2bn
+
+* Tue Feb 16 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.3
+- fix CVE-2015-3197 - SSLv2 ciphersuite enforcement
+- disable SSLv2 in the generic TLS method
+
 * Mon Dec 21 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.2
 - fix CVE-2015-7575 - disallow use of MD5 in TLS1.2
 
