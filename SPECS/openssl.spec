@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.1e
-Release: 51%{?dist}.4
+Release: 51%{?dist}.5
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -149,6 +149,12 @@ Patch143: openssl-1.0.1e-disable-sslv2.patch
 Patch144: openssl-1.0.1e-cve-2016-0702.patch
 Patch145: openssl-1.0.1e-cve-2016-0705.patch
 Patch146: openssl-1.0.1e-cve-2016-0797.patch
+Patch147: openssl-1.0.1e-cve-2016-0799.patch
+Patch150: openssl-1.0.1e-cve-2016-2105.patch
+Patch151: openssl-1.0.1e-cve-2016-2106.patch
+Patch152: openssl-1.0.1e-cve-2016-2107.patch
+Patch153: openssl-1.0.1e-cve-2016-2108.patch
+Patch154: openssl-1.0.1e-cve-2016-2109.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -328,6 +334,12 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch144 -p1 -b .rsa-const
 %patch145 -p1 -b .dsa-doublefree
 %patch146 -p1 -b .bn-hex
+%patch147 -p1 -b .bio-printf
+%patch150 -p1 -b .b64-overflow
+%patch151 -p1 -b .enc-overflow
+%patch152 -p1 -b .padding-check
+%patch153 -p1 -b .asn1-negative
+%patch154 -p1 -b .asn1-bio-dos
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -594,6 +606,14 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Fri Apr 29 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.5
+- fix CVE-2016-2105 - possible overflow in base64 encoding
+- fix CVE-2016-2106 - possible overflow in EVP_EncryptUpdate()
+- fix CVE-2016-2107 - padding oracle in stitched AES-NI CBC-MAC
+- fix CVE-2016-2108 - memory corruption in ASN.1 encoder
+- fix CVE-2016-2109 - possible DoS when reading ASN.1 data from BIO
+- fix CVE-2016-0799 - memory issues in BIO_printf
+
 * Wed Feb 24 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.4
 - fix CVE-2016-0702 - side channel attack on modular exponentiation
 - fix CVE-2016-0705 - double-free in DSA private key parsing
