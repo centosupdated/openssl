@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.1e
-Release: 51%{?dist}.7
+Release: 60%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -61,6 +61,7 @@ Patch36: openssl-1.0.0e-doc-noeof.patch
 Patch38: openssl-1.0.1-beta2-ssl-op-all.patch
 Patch39: openssl-1.0.1c-ipv6-apps.patch
 Patch40: openssl-1.0.1e-fips.patch
+Patch43: openssl-1.0.1e-krb5keytab.patch
 Patch45: openssl-1.0.1e-env-zlib.patch
 Patch47: openssl-1.0.0-beta5-readme-warning.patch
 Patch49: openssl-1.0.1a-algo-doc.patch
@@ -144,12 +145,17 @@ Patch135: openssl-1.0.1e-cve-2015-3194.patch
 Patch136: openssl-1.0.1e-cve-2015-3195.patch
 Patch137: openssl-1.0.1e-cve-2015-3196.patch
 Patch138: openssl-1.0.1e-cve-2015-7575.patch
+Patch139: openssl-1.0.1e-timestamp.patch
+Patch140: openssl-1.0.1e-pkcs12-memleak.patch
+Patch141: openssl-1.0.1e-speed-doc.patch
 Patch142: openssl-1.0.1e-cve-2015-3197.patch
 Patch143: openssl-1.0.1e-disable-sslv2.patch
 Patch144: openssl-1.0.1e-cve-2016-0702.patch
 Patch145: openssl-1.0.1e-cve-2016-0705.patch
 Patch146: openssl-1.0.1e-cve-2016-0797.patch
 Patch147: openssl-1.0.1e-cve-2016-0799.patch
+Patch148: openssl-1.0.1e-sctp-updates.patch
+Patch149: openssl-1.0.1e-keymat-algo.patch
 Patch150: openssl-1.0.1e-cve-2016-2105.patch
 Patch151: openssl-1.0.1e-cve-2016-2106.patch
 Patch152: openssl-1.0.1e-cve-2016-2107.patch
@@ -171,6 +177,7 @@ Group: System Environment/Libraries
 URL: http://www.openssl.org/
 BuildRoot: %{_tmppath}/%{name}-%{version}-root
 BuildRequires: coreutils, krb5-devel, perl, sed, zlib-devel, /usr/bin/cmp
+BuildRequires: lksctp-tools-devel
 BuildRequires: /usr/bin/rename
 Requires: coreutils, make
 Requires: %{name}-libs%{?_isa} = %{epoch}:%{version}-%{release}
@@ -322,6 +329,7 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch119 -p1 -b .dh-unauthenticated
 %patch120 -p1 -b .dtls-rec-leak
 %patch121 -p1 -b .cc-reqs
+%patch43  -p1 -b .krb5keytab 
 %patch122 -p1 -b .use-after-free
 %patch123 -p1 -b .bool-cmp
 %patch124 -p1 -b .item-reuse
@@ -339,12 +347,17 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch136 -p1 -b .combine-leak
 %patch137 -p1 -b .psk-identity
 %patch138 -p1 -b .no-md5-tls
+%patch139 -p1 -b .timestamp
+%patch140 -p1 -b .memleak
+%patch141 -p1 -b .speed-doc
 %patch142 -p1 -b .ssl2-ciphers
 %patch143 -p1 -b .disable-sslv2
 %patch144 -p1 -b .rsa-const
 %patch145 -p1 -b .dsa-doublefree
 %patch146 -p1 -b .bn-hex
 %patch147 -p1 -b .bio-printf
+%patch148 -p1 -b .sctp
+%patch149 -p1 -b .keymat-algo
 %patch150 -p1 -b .b64-overflow
 %patch151 -p1 -b .enc-overflow
 %patch152 -p1 -b .padding-check
@@ -417,7 +430,8 @@ sslarch="linux-ppc64le"
 ./Configure \
 	--prefix=%{_prefix} --openssldir=%{_sysconfdir}/pki/tls ${sslflags} \
 	zlib enable-camellia enable-seed enable-tlsext enable-rfc3779 \
-	enable-cms enable-md2 no-mdc2 no-rc5 no-ec2m no-gost no-srp \
+	enable-cms enable-md2 enable-sctp \
+	no-mdc2 no-rc5 no-ec2m no-gost no-srp \
 	--with-krb5-flavor=MIT --enginesdir=%{_libdir}/openssl/engines \
 	--with-krb5-dir=/usr shared  ${sslarch} %{?!nofips:fips}
 
@@ -626,7 +640,7 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
-* Thu Sep 22 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.7
+* Thu Sep 22 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-60
 - fix CVE-2016-2177 - possible integer overflow
 - fix CVE-2016-2178 - non-constant time DSA operations
 - fix CVE-2016-2179 - further DoS issues in DTLS
@@ -638,29 +652,40 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 - fix CVE-2016-6306 - certificate message OOB reads
 - mitigate CVE-2016-2183 - degrade all 64bit block ciphers and RC4 to
   112 bit effective strength
+
+* Tue Jun 21 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-58
 - replace expired testing certificates
 
-* Fri Apr 29 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.5
+* Fri Apr 29 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-57
 - fix CVE-2016-2105 - possible overflow in base64 encoding
 - fix CVE-2016-2106 - possible overflow in EVP_EncryptUpdate()
 - fix CVE-2016-2107 - padding oracle in stitched AES-NI CBC-MAC
 - fix CVE-2016-2108 - memory corruption in ASN.1 encoder
 - fix CVE-2016-2109 - possible DoS when reading ASN.1 data from BIO
-- fix CVE-2016-0799 - memory issues in BIO_printf
 
-* Wed Feb 24 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.4
+* Thu Apr  7 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-56
+- fix 1-byte memory leak in pkcs12 parse (#1312112)
+- document some options of the speed command (#1312110)
+- fix high-precision timestamps in timestamping authority
+- enable SCTP support in DTLS 
+- use correct digest when exporting keying material in TLS1.2 (#1289620)
+- fix CVE-2016-0799 - memory issues in BIO_printf
+- add support for setting Kerberos service and keytab in
+  s_server and s_client
+
+* Wed Feb 24 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-55
 - fix CVE-2016-0702 - side channel attack on modular exponentiation
 - fix CVE-2016-0705 - double-free in DSA private key parsing
 - fix CVE-2016-0797 - heap corruption in BN_hex2bn and BN_dec2bn
 
-* Tue Feb 16 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.3
+* Tue Feb 16 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-54
 - fix CVE-2015-3197 - SSLv2 ciphersuite enforcement
 - disable SSLv2 in the generic TLS method
 
-* Mon Dec 21 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.2
+* Mon Dec 21 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-53
 - fix CVE-2015-7575 - disallow use of MD5 in TLS1.2
 
-* Fri Dec  4 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-51.1
+* Fri Dec  4 2015 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-52
 - fix CVE-2015-3194 - certificate verify crash with missing PSS parameter
 - fix CVE-2015-3195 - X509_ATTRIBUTE memory leak
 - fix CVE-2015-3196 - race condition when handling PSK identity hint
