@@ -16,14 +16,14 @@
 
 # Arches on which we need to prevent arch conflicts on opensslconf.h, must
 # also be handled in opensslconf-new.h.
-%define multilib_arches %{ix86} ia64 ppc %{power64} s390 s390x sparcv9 sparc64 x86_64
+%define multilib_arches %{ix86} ia64 %{mips} ppc %{power64} s390 s390x sparcv9 sparc64 x86_64
 
 %global _performance_build 1
 
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
-Version: 1.0.1e
-Release: 60%{?dist}.1
+Version: 1.0.2k
+Release: 8%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -31,6 +31,7 @@ Epoch: 1
 Source: openssl-%{version}-hobbled.tar.xz
 Source1: hobble-openssl
 Source2: Makefile.certificate
+Source5: README.legacy-settings
 Source6: make-dummy-cert
 Source7: renew-dummy-cert
 Source8: openssl-thread-test.c
@@ -40,139 +41,58 @@ Source11: README.FIPS
 Source12: ec_curve.c
 Source13: ectest.c
 # Build changes
-Patch1: openssl-1.0.1e-rpmbuild.patch
-Patch2: openssl-1.0.1e-defaults.patch
-Patch4: openssl-1.0.0-beta5-enginesdir.patch
-Patch5: openssl-0.9.8a-no-rpath.patch
-Patch6: openssl-0.9.8b-test-use-localhost.patch
+Patch1: openssl-1.0.2e-rpmbuild.patch
+Patch2: openssl-1.0.2a-defaults.patch
+Patch4: openssl-1.0.2i-enginesdir.patch
+Patch5: openssl-1.0.2a-no-rpath.patch
+Patch6: openssl-1.0.2a-test-use-localhost.patch
 Patch7: openssl-1.0.0-timezone.patch
 Patch8: openssl-1.0.1c-perlfind.patch
 Patch9: openssl-1.0.1c-aliasing.patch
-# This patch must be applied first
-Patch10: openssl-1.0.1e-ppc-asm-update.patch
 # Bug fixes
-Patch23: openssl-1.0.1c-default-paths.patch
-Patch24: openssl-1.0.1e-issuer-hash.patch
+Patch23: openssl-1.0.2c-default-paths.patch
+Patch24: openssl-1.0.2a-issuer-hash.patch
 # Functionality changes
 Patch33: openssl-1.0.0-beta4-ca-dir.patch
-Patch34: openssl-0.9.6-x509.patch
-Patch35: openssl-0.9.8j-version-add-engines.patch
-Patch36: openssl-1.0.0e-doc-noeof.patch
-Patch38: openssl-1.0.1-beta2-ssl-op-all.patch
-Patch39: openssl-1.0.1c-ipv6-apps.patch
-Patch40: openssl-1.0.1e-fips.patch
-Patch43: openssl-1.0.1e-krb5keytab.patch
-Patch45: openssl-1.0.1e-env-zlib.patch
-Patch47: openssl-1.0.0-beta5-readme-warning.patch
-Patch49: openssl-1.0.1a-algo-doc.patch
-Patch50: openssl-1.0.1-beta2-dtls1-abi.patch
-Patch51: openssl-1.0.1e-version.patch
-Patch56: openssl-1.0.0c-rsa-x931.patch
-Patch58: openssl-1.0.1-beta2-fips-md5-allow.patch
-Patch60: openssl-1.0.0d-apps-dgst.patch
-Patch63: openssl-1.0.0d-xmpp-starttls.patch
-Patch65: openssl-1.0.0e-chil-fixes.patch
-Patch66: openssl-1.0.1-pkgconfig-krb5.patch
-Patch68: openssl-1.0.1e-secure-getenv.patch
-Patch69: openssl-1.0.1c-dh-1024.patch
-Patch70: openssl-1.0.1e-fips-ec.patch
-Patch71: openssl-1.0.1e-manfix.patch
-Patch72: openssl-1.0.1e-fips-ctor.patch
-Patch73: openssl-1.0.1e-ecc-suiteb.patch
-Patch74: openssl-1.0.1e-no-md5-verify.patch
-Patch75: openssl-1.0.1e-compat-symbols.patch
-Patch76: openssl-1.0.1e-new-fips-reqs.patch
-Patch77: openssl-1.0.1e-weak-ciphers.patch
-Patch78: openssl-1.0.1e-3des-strength.patch
-Patch79: openssl-1.0.1e-req-keylen.patch
-Patch41: openssl-1.0.1e-ssl2-no-ec.patch
-Patch42: openssl-1.0.1e-enc-fail.patch
+Patch34: openssl-1.0.2a-x509.patch
+Patch35: openssl-1.0.2a-version-add-engines.patch
+Patch39: openssl-1.0.2a-ipv6-apps.patch
+Patch40: openssl-1.0.2i-fips.patch
+Patch43: openssl-1.0.2j-krb5keytab.patch
+Patch45: openssl-1.0.2a-env-zlib.patch
+Patch47: openssl-1.0.2a-readme-warning.patch
+Patch49: openssl-1.0.1i-algo-doc.patch
+Patch50: openssl-1.0.2a-dtls1-abi.patch
+Patch51: openssl-1.0.2a-version.patch
+Patch56: openssl-1.0.2a-rsa-x931.patch
+Patch58: openssl-1.0.2a-fips-md5-allow.patch
+Patch60: openssl-1.0.2a-apps-dgst.patch
+Patch63: openssl-1.0.2k-starttls.patch
+Patch65: openssl-1.0.2i-chil-fixes.patch
+Patch66: openssl-1.0.2h-pkgconfig.patch
+Patch68: openssl-1.0.2i-secure-getenv.patch
+Patch70: openssl-1.0.2a-fips-ec.patch
+Patch71: openssl-1.0.2g-manfix.patch
+Patch72: openssl-1.0.2a-fips-ctor.patch
+Patch73: openssl-1.0.2c-ecc-suiteb.patch
+Patch74: openssl-1.0.2j-deprecate-algos.patch
+Patch75: openssl-1.0.2a-compat-symbols.patch
+Patch76: openssl-1.0.2j-new-fips-reqs.patch
+Patch77: openssl-1.0.2j-downgrade-strength.patch
+Patch78: openssl-1.0.2k-cc-reqs.patch
+Patch90: openssl-1.0.2i-enc-fail.patch
+Patch94: openssl-1.0.2d-secp256k1.patch
+Patch95: openssl-1.0.2e-remove-nistp224.patch
+Patch96: openssl-1.0.2e-speed-doc.patch
+Patch97: openssl-1.0.2k-no-ssl2.patch
+Patch98: openssl-1.0.2k-long-hello.patch
 # Backported fixes including security fixes
-Patch80: openssl-1.0.1e-evp-wrap.patch
-Patch81: openssl-1.0.1-beta2-padlock64.patch
-Patch82: openssl-1.0.1e-backports.patch
-Patch83: openssl-1.0.1e-bad-mac.patch
-Patch84: openssl-1.0.1e-trusted-first.patch
-Patch85: openssl-1.0.1e-arm-use-elf-auxv-caps.patch
-Patch86: openssl-1.0.1e-cve-2013-6449.patch
-Patch87: openssl-1.0.1e-cve-2013-6450.patch
-Patch88: openssl-1.0.1e-cve-2013-4353.patch
-Patch89: openssl-1.0.1e-ephemeral-key-size.patch
-Patch90: openssl-1.0.1e-cve-2014-0160.patch
-Patch91: openssl-1.0.1e-cve-2010-5298.patch
-Patch92: openssl-1.0.1e-cve-2014-0195.patch
-Patch93: openssl-1.0.1e-cve-2014-0198.patch
-Patch94: openssl-1.0.1e-cve-2014-0221.patch
-Patch95: openssl-1.0.1e-cve-2014-0224.patch
-Patch96: openssl-1.0.1e-cve-2014-3470.patch
-Patch97: openssl-1.0.1e-dtls-ecc-ext.patch
-Patch100: openssl-1.0.1e-cve-2014-3505.patch
-Patch101: openssl-1.0.1e-cve-2014-3506.patch
-Patch102: openssl-1.0.1e-cve-2014-3507.patch
-Patch103: openssl-1.0.1e-cve-2014-3508.patch
-Patch104: openssl-1.0.1e-cve-2014-3509.patch
-Patch105: openssl-1.0.1e-cve-2014-3510.patch
-Patch106: openssl-1.0.1e-cve-2014-3511.patch
-Patch107: openssl-1.0.1e-doc-ciphersuites.patch
-Patch108: openssl-1.0.1e-sn-case.patch
-Patch109: openssl-1.0.1e-ecdh-auto.patch
-Patch110: openssl-1.0.1e-cve-2014-3567.patch
-Patch111: openssl-1.0.1e-cve-2014-3513.patch
-Patch112: openssl-1.0.1e-fallback-scsv.patch
-Patch113: openssl-1.0.1e-copy-algo.patch
-Patch114: openssl-1.0.1e-cve-2014-3570.patch
-Patch115: openssl-1.0.1e-cve-2014-3571.patch
-Patch116: openssl-1.0.1e-cve-2014-3572.patch
-Patch117: openssl-1.0.1e-cve-2014-8275.patch
-Patch118: openssl-1.0.1e-cve-2015-0204.patch
-Patch119: openssl-1.0.1e-cve-2015-0205.patch
-Patch120: openssl-1.0.1e-cve-2015-0206.patch
-Patch121: openssl-1.0.1e-cc-reqs.patch
-Patch122: openssl-1.0.1e-cve-2015-0209.patch
-Patch123: openssl-1.0.1e-cve-2015-0286.patch
-Patch124: openssl-1.0.1e-cve-2015-0287.patch
-Patch125: openssl-1.0.1e-cve-2015-0288.patch
-Patch126: openssl-1.0.1e-cve-2015-0289.patch
-Patch127: openssl-1.0.1e-cve-2015-0292.patch
-Patch128: openssl-1.0.1e-cve-2015-0293.patch
-Patch129: openssl-1.0.1e-cve-2015-4000.patch
-Patch130: openssl-1.0.1e-cve-2014-8176.patch
-Patch131: openssl-1.0.1e-cve-2015-1789.patch
-Patch132: openssl-1.0.1e-cve-2015-1790.patch
-Patch133: openssl-1.0.1e-cve-2015-1791.patch
-Patch134: openssl-1.0.1e-cve-2015-1792.patch
-Patch135: openssl-1.0.1e-cve-2015-3194.patch
-Patch136: openssl-1.0.1e-cve-2015-3195.patch
-Patch137: openssl-1.0.1e-cve-2015-3196.patch
-Patch138: openssl-1.0.1e-cve-2015-7575.patch
-Patch139: openssl-1.0.1e-timestamp.patch
-Patch140: openssl-1.0.1e-pkcs12-memleak.patch
-Patch141: openssl-1.0.1e-speed-doc.patch
-Patch142: openssl-1.0.1e-cve-2015-3197.patch
-Patch143: openssl-1.0.1e-disable-sslv2.patch
-Patch144: openssl-1.0.1e-cve-2016-0702.patch
-Patch145: openssl-1.0.1e-cve-2016-0705.patch
-Patch146: openssl-1.0.1e-cve-2016-0797.patch
-Patch147: openssl-1.0.1e-cve-2016-0799.patch
-Patch148: openssl-1.0.1e-sctp-updates.patch
-Patch149: openssl-1.0.1e-keymat-algo.patch
-Patch150: openssl-1.0.1e-cve-2016-2105.patch
-Patch151: openssl-1.0.1e-cve-2016-2106.patch
-Patch152: openssl-1.0.1e-cve-2016-2107.patch
-Patch153: openssl-1.0.1e-cve-2016-2108.patch
-Patch154: openssl-1.0.1e-cve-2016-2109.patch
-Patch155: openssl-1.0.1e-update-test-certs.patch
-Patch156: openssl-1.0.1e-cve-2016-2177.patch
-Patch157: openssl-1.0.1e-cve-2016-2178.patch
-Patch158: openssl-1.0.1e-cve-2016-2179.patch
-Patch159: openssl-1.0.1e-cve-2016-2180.patch
-Patch160: openssl-1.0.1e-cve-2016-2181.patch
-Patch161: openssl-1.0.1e-cve-2016-2182.patch
-Patch162: openssl-1.0.1e-cve-2016-6302.patch
-Patch163: openssl-1.0.1e-cve-2016-6304.patch
-Patch164: openssl-1.0.1e-cve-2016-6306.patch
-Patch166: openssl-1.0.1e-cve-2016-8610.patch
-Patch167: openssl-1.0.1e-cve-2017-3731.patch
+Patch80: openssl-1.0.2e-wrap-pad.patch
+Patch81: openssl-1.0.2a-padlock64.patch
+Patch82: openssl-1.0.2i-trusted-first-doc.patch
+Patch83: openssl-1.0.2k-backports.patch
+Patch84: openssl-1.0.2k-ppc-update.patch
+Patch85: openssl-1.0.2k-req-x509.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -181,6 +101,7 @@ BuildRoot: %{_tmppath}/%{name}-%{version}-root
 BuildRequires: coreutils, krb5-devel, perl, sed, zlib-devel, /usr/bin/cmp
 BuildRequires: lksctp-tools-devel
 BuildRequires: /usr/bin/rename
+BuildRequires: /usr/bin/pod2man
 Requires: coreutils, make
 Requires: %{name}-libs%{?_isa} = %{epoch}:%{version}-%{release}
 
@@ -245,7 +166,6 @@ from other formats to the formats used by the OpenSSL toolkit.
 
 cp %{SOURCE12} %{SOURCE13} crypto/ec/
 
-%patch10 -p1 -b .ppc-asm
 %patch1 -p1 -b .rpmbuild
 %patch2 -p1 -b .defaults
 %patch4 -p1 -b .enginesdir %{?_rawbuild}
@@ -261,10 +181,9 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch33 -p1 -b .ca-dir
 %patch34 -p1 -b .x509
 %patch35 -p1 -b .version-add-engines
-%patch36 -p1 -b .doc-noeof
-%patch38 -p1 -b .op-all
 %patch39 -p1 -b .ipv6-apps
 %patch40 -p1 -b .fips
+%patch43 -p1 -b .krb5keytab 
 %patch45 -p1 -b .env-zlib
 %patch47 -p1 -b .warning
 %patch49 -p1 -b .algo-doc
@@ -275,108 +194,30 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch60 -p1 -b .dgst
 %patch63 -p1 -b .starttls
 %patch65 -p1 -b .chil
-%patch66 -p1 -b .krb5
+%patch66 -p1 -b .pkgconfig
 %patch68 -p1 -b .secure-getenv
-%patch69 -p1 -b .dh1024
 %patch70 -p1 -b .fips-ec
+%patch71 -p1 -b .manfix
 %patch72 -p1 -b .fips-ctor
 %patch73 -p1 -b .suiteb
-%patch74 -p1 -b .no-md5-verify
+%patch74 -p1 -b .deprecate-algos
 %patch75 -p1 -b .compat
 %patch76 -p1 -b .fips-reqs
-%patch77 -p1 -b .weak-ciphers
-%patch78 -p1 -b .3des-strength
-%patch79 -p1 -b .keylen
-%patch41 -p1 -b .ssl2-noec
-%patch42 -p1 -b .enc-fail
+%patch77 -p1 -b .strength
+%patch78 -p1 -b .cc-reqs
+%patch90 -p1 -b .enc-fail
+%patch94 -p1 -b .secp256k1
+%patch95 -p1 -b .nistp224
+%patch96 -p1 -b .speed-doc
+%patch97 -p1 -b .no-ssl2
+%patch98 -p1 -b .long-hello
 
 %patch80 -p1 -b .wrap
 %patch81 -p1 -b .padlock64
-%patch82 -p1 -b .backports
-%patch71 -p1 -b .manfix
-%patch83 -p1 -b .bad-mac
-%patch84 -p1 -b .trusted-first
-%patch85 -p1 -b .armcap
-%patch86 -p1 -b .hash-crash
-%patch87 -p1 -b .dtls1-mitm
-%patch88 -p1 -b .handshake-crash
-%patch89 -p1 -b .ephemeral
-%patch90 -p1 -b .heartbeat
-%patch91 -p1 -b .freelist
-%patch92 -p1 -b .dtls1-overflow
-%patch93 -p1 -b .null-deref
-%patch94 -p1 -b .dtls1-dos
-%patch95 -p1 -b .keying-mitm
-%patch96 -p1 -b .anon-ecdh-dos
-%patch97 -p1 -b .dtls-ecc-ext
-%patch100 -p1 -b .dtls-doublefree
-%patch101 -p1 -b .dtls-sizechecks
-%patch102 -p1 -b .dtls-memleak
-%patch103 -p1 -b .oid-handling
-%patch104 -p1 -b .tlsext-race
-%patch105 -p1 -b .adh-dos
-%patch106 -p1 -b .frag-downgrade
-%patch107 -p1 -b .doc-ciphersuites
-%patch108 -p1 -b .sn-case
-%patch109 -p1 -b .ecdh-auto
-%patch110 -p1 -b .ticket-leak
-%patch111 -p1 -b .srtp-leak
-%patch112 -p1 -b .fallback-scsv
-%patch113 -p1 -b .copy-algo
-%patch114 -p1 -b .bn-sqr
-%patch115 -p1 -b .dtls1-reads
-%patch116 -p1 -b .ecdh-downgrade
-%patch117 -p1 -b .cert-fingerprint
-%patch118 -p1 -b .rsa-ephemeral
-%patch119 -p1 -b .dh-unauthenticated
-%patch120 -p1 -b .dtls-rec-leak
-%patch121 -p1 -b .cc-reqs
-%patch43  -p1 -b .krb5keytab 
-%patch122 -p1 -b .use-after-free
-%patch123 -p1 -b .bool-cmp
-%patch124 -p1 -b .item-reuse
-%patch125 -p1 -b .req-null-deref
-%patch126 -p1 -b .pkcs7-null-deref
-%patch127 -p1 -b .b64-underflow
-%patch128 -p1 -b .ssl2-assert
-%patch129 -p1 -b .logjam
-%patch130 -p1 -b .appdata-free
-%patch131 -p1 -b .oob-read
-%patch132 -p1 -b .missing-content
-%patch133 -p1 -b .ticket-race
-%patch134 -p1 -b .unknown-hash
-%patch135 -p1 -b .pss-check
-%patch136 -p1 -b .combine-leak
-%patch137 -p1 -b .psk-identity
-%patch138 -p1 -b .no-md5-tls
-%patch139 -p1 -b .timestamp
-%patch140 -p1 -b .memleak
-%patch141 -p1 -b .speed-doc
-%patch142 -p1 -b .ssl2-ciphers
-%patch143 -p1 -b .disable-sslv2
-%patch144 -p1 -b .rsa-const
-%patch145 -p1 -b .dsa-doublefree
-%patch146 -p1 -b .bn-hex
-%patch147 -p1 -b .bio-printf
-%patch148 -p1 -b .sctp
-%patch149 -p1 -b .keymat-algo
-%patch150 -p1 -b .b64-overflow
-%patch151 -p1 -b .enc-overflow
-%patch152 -p1 -b .padding-check
-%patch153 -p1 -b .asn1-negative
-%patch154 -p1 -b .asn1-bio-dos
-%patch155 -p1 -b .update-certs
-%patch156 -p1 -b .pointer-arithmetic
-%patch157 -p1 -b .dsa-consttime
-%patch158 -p1 -b .dtls1-dos2
-%patch159 -p1 -b .ts-oob-read
-%patch160 -p1 -b .dtls1-replay
-%patch161 -p1 -b .bn-overflow
-%patch162 -p1 -b .ticket-length
-%patch163 -p1 -b .ocsp-memgrowth
-%patch164 -p1 -b .certmsg-len
-%patch166 -p1 -b .many-alerts
-%patch167 -p1 -b .truncated
+%patch82 -p1 -b .trusted-first
+%patch83 -p1 -b .backports
+%patch84 -p1 -b .ppc-update
+%patch85 -p1 -b .req-x509
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -396,6 +237,9 @@ sslarch=linux-elf
 if ! echo %{_target} | grep -q i686 ; then
 	sslflags="no-asm 386"
 fi
+%endif
+%ifarch x86_64
+sslflags=enable-ec_nistp_64_gcc_128
 %endif
 %ifarch sparcv9
 sslarch=linux-sparcv9
@@ -417,6 +261,10 @@ sslarch="linux64-s390x"
 %ifarch %{arm}
 sslarch=linux-armv4
 %endif
+%ifarch aarch64
+sslarch=linux-aarch64
+sslflags=enable-ec_nistp_64_gcc_128
+%endif
 %ifarch sh3 sh4
 sslarch=linux-generic32
 %endif
@@ -425,6 +273,19 @@ sslarch=linux-ppc64
 %endif
 %ifarch ppc64le
 sslarch="linux-ppc64le"
+sslflags=enable-ec_nistp_64_gcc_128
+%endif
+%ifarch mips mipsel
+sslarch="linux-mips32 -mips32r2"
+%endif
+%ifarch mips64 mips64el
+sslarch="linux64-mips64 -mips64r2"
+%endif
+%ifarch mips64el
+sslflags=enable-ec_nistp_64_gcc_128
+%endif
+%ifarch riscv64
+sslarch=linux-generic64
 %endif
 
 # ia64, x86_64, ppc are OK by default
@@ -433,9 +294,9 @@ sslarch="linux-ppc64le"
 # RPM_OPT_FLAGS, so we can skip specifiying them here.
 ./Configure \
 	--prefix=%{_prefix} --openssldir=%{_sysconfdir}/pki/tls ${sslflags} \
-	zlib enable-camellia enable-seed enable-tlsext enable-rfc3779 \
-	enable-cms enable-md2 enable-sctp \
-	no-mdc2 no-rc5 no-ec2m no-gost no-srp \
+	zlib sctp enable-camellia enable-seed enable-tlsext enable-rfc3779 \
+	enable-cms enable-md2 enable-rc5 \
+	no-mdc2 no-ec2m no-gost no-srp \
 	--with-krb5-flavor=MIT --enginesdir=%{_libdir}/openssl/engines \
 	--with-krb5-dir=/usr shared  ${sslarch} %{?!nofips:fips}
 
@@ -450,8 +311,13 @@ make all
 # Generate hashes for the included certs.
 make rehash
 
-# Overwrite FIPS README
-cp -f %{SOURCE11} .
+# Overwrite FIPS README and copy README.legacy-settings
+cp -f %{SOURCE5} %{SOURCE11} .
+
+# Clean up the .pc files
+for i in libcrypto.pc libssl.pc openssl.pc ; do
+  sed -i '/^Libs.private:/{s/-L[^ ]* //;s/-Wl[^ ]* //}' $i
+done
 
 %check
 # Verify that what was compiled actually works.
@@ -585,11 +451,11 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 
 %files
 %defattr(-,root,root)
-%doc FAQ LICENSE CHANGES NEWS INSTALL README
-%doc doc/c-indentation.el doc/openssl.txt
-%doc doc/openssl_button.html doc/openssl_button.gif
-%doc doc/ssleay.txt
+%{!?_licensedir:%global license %%doc}
+%license LICENSE
+%doc FAQ NEWS README
 %doc README.FIPS
+%doc README.legacy-settings
 %{_sysconfdir}/pki/tls/certs/make-dummy-cert
 %{_sysconfdir}/pki/tls/certs/renew-dummy-cert
 %{_sysconfdir}/pki/tls/certs/Makefile
@@ -601,13 +467,17 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %dir %{_sysconfdir}/pki/CA/newcerts
 %{_sysconfdir}/pki/tls/misc/c_*
 %attr(0755,root,root) %{_bindir}/openssl
-%attr(0644,root,root) %{_mandir}/man1*/[ABD-Zabcd-z]*
+%attr(0644,root,root) %{_mandir}/man1*/*
+%exclude %{_mandir}/man1*/*.pl*
+%exclude %{_mandir}/man1*/c_rehash*
+%exclude %{_mandir}/man1*/tsget*
 %attr(0644,root,root) %{_mandir}/man5*/*
 %attr(0644,root,root) %{_mandir}/man7*/*
 
 %files libs
 %defattr(-,root,root)
-%doc LICENSE
+%{!?_licensedir:%global license %%doc}
+%license LICENSE
 %dir %{_sysconfdir}/pki/tls
 %dir %{_sysconfdir}/pki/tls/certs
 %dir %{_sysconfdir}/pki/tls/misc
@@ -623,6 +493,7 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 
 %files devel
 %defattr(-,root,root)
+%doc doc/c-indentation.el doc/openssl.txt CHANGES
 %{_prefix}/include/openssl
 %attr(0755,root,root) %{_libdir}/*.so
 %attr(0644,root,root) %{_mandir}/man3*/*
@@ -636,6 +507,8 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %defattr(-,root,root)
 %attr(0755,root,root) %{_bindir}/c_rehash
 %attr(0644,root,root) %{_mandir}/man1*/*.pl*
+%attr(0644,root,root) %{_mandir}/man1*/c_rehash*
+%attr(0644,root,root) %{_mandir}/man1*/tsget*
 %{_sysconfdir}/pki/tls/misc/*.pl
 %{_sysconfdir}/pki/tls/misc/tsget
 
@@ -644,9 +517,39 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
-* Mon Feb  6 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-60.1
-- fix CVE-2017-3731 - DoS via truncated packets with RC4-MD5 cipher
-- fix CVE-2016-8610 - DoS of single-threaded servers via excessive alerts
+* Wed May 17 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-8
+- fix regression in openssl req -x509 command (#1450015)
+
+* Thu Apr 13 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-7
+- handle incorrect size gracefully in aes_p8_cbc_encrypt()
+
+* Mon Mar 27 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-6
+- allow long client hellos to be received by server
+
+* Mon Mar 27 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-5
+- fix CPU features detection on new AMD processors
+
+* Thu Mar  9 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-4
+- add support for additional STARTTLS protocols to s_client
+  original backported patch by Robert Scheck (#1396209)
+
+* Wed Mar  1 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-3
+- properly document the SSLv2 support removal
+
+* Mon Feb 20 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-2
+- add PPC assembler updates
+
+* Tue Feb  7 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-1
+- minor upstream release 1.0.2k fixing security issues
+
+* Tue Jan 10 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2j-2
+- deprecate and disable verification of insecure hash algorithms
+- add support for /etc/pki/tls/legacy-settings also for minimum DH length
+  accepted by SSL client
+- compare the encrypt and tweak key in XTS as required by FIPS
+
+* Thu Jan  5 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2j-1
+- rebase to latest upstream release from the 1.0.2 branch, ABI compatible
 
 * Thu Sep 22 2016 Tomáš Mráz <tmraz@redhat.com> 1.0.1e-60
 - fix CVE-2016-2177 - possible integer overflow
