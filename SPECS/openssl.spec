@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.2k
-Release: 8%{?dist}
+Release: 12%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -86,6 +86,7 @@ Patch95: openssl-1.0.2e-remove-nistp224.patch
 Patch96: openssl-1.0.2e-speed-doc.patch
 Patch97: openssl-1.0.2k-no-ssl2.patch
 Patch98: openssl-1.0.2k-long-hello.patch
+Patch99: openssl-1.0.2k-fips-randlock.patch
 # Backported fixes including security fixes
 Patch80: openssl-1.0.2e-wrap-pad.patch
 Patch81: openssl-1.0.2a-padlock64.patch
@@ -93,6 +94,9 @@ Patch82: openssl-1.0.2i-trusted-first-doc.patch
 Patch83: openssl-1.0.2k-backports.patch
 Patch84: openssl-1.0.2k-ppc-update.patch
 Patch85: openssl-1.0.2k-req-x509.patch
+Patch86: openssl-1.0.2k-cve-2017-3736.patch
+Patch87: openssl-1.0.2k-cve-2017-3737.patch
+Patch88: openssl-1.0.2k-cve-2017-3738.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -211,6 +215,7 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch96 -p1 -b .speed-doc
 %patch97 -p1 -b .no-ssl2
 %patch98 -p1 -b .long-hello
+%patch99 -p1 -b .randlock
 
 %patch80 -p1 -b .wrap
 %patch81 -p1 -b .padlock64
@@ -218,6 +223,9 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch83 -p1 -b .backports
 %patch84 -p1 -b .ppc-update
 %patch85 -p1 -b .req-x509
+%patch86 -p1 -b .mont5-carry
+%patch87 -p1 -b .ssl-err
+%patch88 -p1 -b .rsaz-overflow
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -517,6 +525,16 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Wed Dec 13 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-12
+- fix CVE-2017-3737 - incorrect handling of fatal error state
+- fix CVE-2017-3738 - AVX2 Montgomery multiplication bug with 1024 bit modulus
+
+* Wed Dec  6 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-11
+- fix deadlock in RNG in the FIPS mode in mariadb
+
+* Tue Nov  7 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-9
+- fix CVE-2017-3736 - carry propagation bug in Montgomery multiplication
+
 * Wed May 17 2017 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-8
 - fix regression in openssl req -x509 command (#1450015)
 
