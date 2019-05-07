@@ -1,0 +1,246 @@
+diff -up openssl-1.1.1/crypto/x509/x509_vfy.c.seclevel openssl-1.1.1/crypto/x509/x509_vfy.c
+--- openssl-1.1.1/crypto/x509/x509_vfy.c.seclevel	2018-09-11 14:48:22.000000000 +0200
++++ openssl-1.1.1/crypto/x509/x509_vfy.c	2018-10-01 14:34:43.083145020 +0200
+@@ -3220,6 +3220,7 @@ static int build_chain(X509_STORE_CTX *c
+ }
+ 
+ static const int minbits_table[] = { 80, 112, 128, 192, 256 };
++static const int minbits_digest_table[] = { 80, 80, 128, 192, 256 };
+ static const int NUM_AUTH_LEVELS = OSSL_NELEM(minbits_table);
+ 
+ /*
+@@ -3264,6 +3265,8 @@ static int check_sig_level(X509_STORE_CT
+ 
+     if (!X509_get_signature_info(cert, NULL, NULL, &secbits, NULL))
+         return 0;
+-
+-    return secbits >= minbits_table[level - 1];
++    /* Allow SHA1 in SECLEVEL 2 in non-FIPS mode */
++    if (FIPS_mode())
++        return secbits >= minbits_table[level - 1];
++    return secbits >= minbits_digest_table[level - 1];
+ }
+diff -up openssl-1.1.1/doc/man3/SSL_CTX_set_security_level.pod.seclevel openssl-1.1.1/doc/man3/SSL_CTX_set_security_level.pod
+--- openssl-1.1.1/doc/man3/SSL_CTX_set_security_level.pod.seclevel	2018-09-11 14:48:22.000000000 +0200
++++ openssl-1.1.1/doc/man3/SSL_CTX_set_security_level.pod	2018-10-01 14:34:43.083145020 +0200
+@@ -81,8 +81,10 @@ using MD5 for the MAC is also prohibited
+ 
+ =item B<Level 2>
+ 
+-Security level set to 112 bits of security. As a result RSA, DSA and DH keys
+-shorter than 2048 bits and ECC keys shorter than 224 bits are prohibited.
++Security level set to 112 bits of security with the exception of SHA1 allowed
++for signatures.
++As a result RSA, DSA and DH keys shorter than 2048 bits and ECC keys
++shorter than 224 bits are prohibited.
+ In addition to the level 1 exclusions any cipher suite using RC4 is also
+ prohibited. SSL version 3 is also not allowed. Compression is disabled.
+ 
+diff -up openssl-1.1.1/ssl/ssl_cert.c.seclevel openssl-1.1.1/ssl/ssl_cert.c
+--- openssl-1.1.1/ssl/ssl_cert.c.seclevel	2018-09-11 14:48:23.000000000 +0200
++++ openssl-1.1.1/ssl/ssl_cert.c	2018-10-12 14:22:38.561931080 +0200
+@@ -951,8 +951,8 @@ static int ssl_security_default_callback
+             if (level >= 2 && c->algorithm_enc == SSL_RC4)
+                 return 0;
+             /* Level 3: forward secure ciphersuites only */
+-            if (level >= 3 && (c->min_tls != TLS1_3_VERSION ||
+-                               !(c->algorithm_mkey & (SSL_kEDH | SSL_kEECDH))))
++            if (level >= 3 && c->min_tls != TLS1_3_VERSION &&
++                               !(c->algorithm_mkey & (SSL_kEDH | SSL_kEECDH)))
+                 return 0;
+             break;
+         }
+@@ -983,6 +983,9 @@ static int ssl_security_default_callback
+             return 0;
+         break;
+     default:
++        /* allow SHA1 in SECLEVEL 2 in non FIPS mode */
++        if (nid == NID_sha1 && minbits == 112 && !FIPS_mode())
++            break;
+         if (bits < minbits)
+             return 0;
+     }
+diff -up openssl-1.1.1/test/recipes/25-test_verify.t.seclevel openssl-1.1.1/test/recipes/25-test_verify.t
+--- openssl-1.1.1/test/recipes/25-test_verify.t.seclevel	2018-09-11 14:48:24.000000000 +0200
++++ openssl-1.1.1/test/recipes/25-test_verify.t	2018-10-01 14:34:43.084145044 +0200
+@@ -342,8 +342,8 @@ ok(verify("ee-pss-sha1-cert", "sslserver
+ ok(verify("ee-pss-sha256-cert", "sslserver", ["root-cert"], ["ca-cert"], ),
+     "CA with PSS signature using SHA256");
+ 
+-ok(!verify("ee-pss-sha1-cert", "sslserver", ["root-cert"], ["ca-cert"], "-auth_level", "2"),
+-    "Reject PSS signature using SHA1 and auth level 2");
++ok(!verify("ee-pss-sha1-cert", "sslserver", ["root-cert"], ["ca-cert"], "-auth_level", "3"),
++    "Reject PSS signature using SHA1 and auth level 3");
+ 
+ ok(verify("ee-pss-sha256-cert", "sslserver", ["root-cert"], ["ca-cert"], "-auth_level", "2"),
+     "PSS signature using SHA256 and auth level 2");
+diff -up openssl-1.1.1/test/recipes/80-test_ssl_new.t.seclevel openssl-1.1.1/test/recipes/80-test_ssl_new.t
+--- openssl-1.1.1/test/recipes/80-test_ssl_new.t.seclevel	2018-09-11 14:48:25.000000000 +0200
++++ openssl-1.1.1/test/recipes/80-test_ssl_new.t	2018-10-15 10:45:16.178992425 +0200
+@@ -28,7 +28,7 @@ map { s/\^// } @conf_files if $^O eq "VM
+ 
+ # We hard-code the number of tests to double-check that the globbing above
+ # finds all files as expected.
+-plan tests => 27;  # = scalar @conf_srcs
++plan tests => 28;  # = scalar @conf_srcs
+ 
+ # Some test results depend on the configuration of enabled protocols. We only
+ # verify generated sources in the default configuration.
+diff -up openssl-1.1.1/test/ssl-tests/28-seclevel.conf.in.seclevel openssl-1.1.1/test/ssl-tests/28-seclevel.conf.in
+--- openssl-1.1.1/test/ssl-tests/28-seclevel.conf.in.seclevel	2018-10-15 10:44:02.119198865 +0200
++++ openssl-1.1.1/test/ssl-tests/28-seclevel.conf.in	2018-10-15 10:34:37.014517257 +0200
+@@ -0,0 +1,48 @@
++# -*- mode: perl; -*-
++# Copyright 2016-2016 The OpenSSL Project Authors. All Rights Reserved.
++#
++# Licensed under the OpenSSL license (the "License").  You may not use
++# this file except in compliance with the License.  You can obtain a copy
++# in the file LICENSE in the source distribution or at
++# https://www.openssl.org/source/license.html
++
++
++## SSL test configurations
++
++package ssltests;
++
++our @tests = (
++    {
++        name => "SECLEVEL 3 with default key",
++        server => { "CipherString" => "DEFAULT:\@SECLEVEL=3" },
++        client => { },
++        test   => { "ExpectedResult" => "ServerFail" },
++    },
++    {
++        name => "SECLEVEL 3 with ED448 key",
++        server => { "CipherString" => "DEFAULT:\@SECLEVEL=3",
++                    "Certificate" => test_pem("server-ed448-cert.pem"),
++                    "PrivateKey" => test_pem("server-ed448-key.pem") },
++        client => { },
++        test   => { "ExpectedResult" => "Success" },
++    },
++    {
++        name => "SECLEVEL 3 with ED448 key, TLSv1.2",
++        server => { "CipherString" => "DEFAULT:\@SECLEVEL=3",
++                    "Certificate" => test_pem("server-ed448-cert.pem"),
++                    "PrivateKey" => test_pem("server-ed448-key.pem"),
++                    "MaxProtocol" => "TLSv1.2" },
++        client => { },
++        test   => { "ExpectedResult" => "Success" },
++    },
++    {
++        name => "SECLEVEL 3 with P-384 key, X25519 ECDHE",
++        server => { "CipherString" => "DEFAULT:\@SECLEVEL=3",
++                    "Certificate" => test_pem("p384-server-cert.pem"),
++                    "PrivateKey" => test_pem("p384-server-key.pem"),
++                    "Groups" => "X25519" },
++        client => { "CipherString" => "ECDHE:\@SECLEVEL=3",
++                    "VerifyCAFile" => test_pem("p384-root.pem") },
++        test   => { "ExpectedResult" => "Success" },
++    },
++);
+diff -up openssl-1.1.1/test/ssl-tests/28-seclevel.conf.seclevel openssl-1.1.1/test/ssl-tests/28-seclevel.conf
+--- openssl-1.1.1/test/ssl-tests/28-seclevel.conf.seclevel	2018-10-15 10:43:53.424988302 +0200
++++ openssl-1.1.1/test/ssl-tests/28-seclevel.conf	2018-10-15 10:34:46.350742591 +0200
+@@ -0,0 +1,102 @@
++# Generated with generate_ssl_tests.pl
++
++num_tests = 4
++
++test-0 = 0-SECLEVEL 3 with default key
++test-1 = 1-SECLEVEL 3 with ED448 key
++test-2 = 2-SECLEVEL 3 with ED448 key, TLSv1.2
++test-3 = 3-SECLEVEL 3 with P-384 key, X25519 ECDHE
++# ===========================================================
++
++[0-SECLEVEL 3 with default key]
++ssl_conf = 0-SECLEVEL 3 with default key-ssl
++
++[0-SECLEVEL 3 with default key-ssl]
++server = 0-SECLEVEL 3 with default key-server
++client = 0-SECLEVEL 3 with default key-client
++
++[0-SECLEVEL 3 with default key-server]
++Certificate = ${ENV::TEST_CERTS_DIR}/servercert.pem
++CipherString = DEFAULT:@SECLEVEL=3
++PrivateKey = ${ENV::TEST_CERTS_DIR}/serverkey.pem
++
++[0-SECLEVEL 3 with default key-client]
++CipherString = DEFAULT
++VerifyCAFile = ${ENV::TEST_CERTS_DIR}/rootcert.pem
++VerifyMode = Peer
++
++[test-0]
++ExpectedResult = ServerFail
++
++
++# ===========================================================
++
++[1-SECLEVEL 3 with ED448 key]
++ssl_conf = 1-SECLEVEL 3 with ED448 key-ssl
++
++[1-SECLEVEL 3 with ED448 key-ssl]
++server = 1-SECLEVEL 3 with ED448 key-server
++client = 1-SECLEVEL 3 with ED448 key-client
++
++[1-SECLEVEL 3 with ED448 key-server]
++Certificate = ${ENV::TEST_CERTS_DIR}/server-ed448-cert.pem
++CipherString = DEFAULT:@SECLEVEL=3
++PrivateKey = ${ENV::TEST_CERTS_DIR}/server-ed448-key.pem
++
++[1-SECLEVEL 3 with ED448 key-client]
++CipherString = DEFAULT
++VerifyCAFile = ${ENV::TEST_CERTS_DIR}/rootcert.pem
++VerifyMode = Peer
++
++[test-1]
++ExpectedResult = Success
++
++
++# ===========================================================
++
++[2-SECLEVEL 3 with ED448 key, TLSv1.2]
++ssl_conf = 2-SECLEVEL 3 with ED448 key, TLSv1.2-ssl
++
++[2-SECLEVEL 3 with ED448 key, TLSv1.2-ssl]
++server = 2-SECLEVEL 3 with ED448 key, TLSv1.2-server
++client = 2-SECLEVEL 3 with ED448 key, TLSv1.2-client
++
++[2-SECLEVEL 3 with ED448 key, TLSv1.2-server]
++Certificate = ${ENV::TEST_CERTS_DIR}/server-ed448-cert.pem
++CipherString = DEFAULT:@SECLEVEL=3
++MaxProtocol = TLSv1.2
++PrivateKey = ${ENV::TEST_CERTS_DIR}/server-ed448-key.pem
++
++[2-SECLEVEL 3 with ED448 key, TLSv1.2-client]
++CipherString = DEFAULT
++VerifyCAFile = ${ENV::TEST_CERTS_DIR}/rootcert.pem
++VerifyMode = Peer
++
++[test-2]
++ExpectedResult = Success
++
++
++# ===========================================================
++
++[3-SECLEVEL 3 with P-384 key, X25519 ECDHE]
++ssl_conf = 3-SECLEVEL 3 with P-384 key, X25519 ECDHE-ssl
++
++[3-SECLEVEL 3 with P-384 key, X25519 ECDHE-ssl]
++server = 3-SECLEVEL 3 with P-384 key, X25519 ECDHE-server
++client = 3-SECLEVEL 3 with P-384 key, X25519 ECDHE-client
++
++[3-SECLEVEL 3 with P-384 key, X25519 ECDHE-server]
++Certificate = ${ENV::TEST_CERTS_DIR}/p384-server-cert.pem
++CipherString = DEFAULT:@SECLEVEL=3
++Groups = X25519
++PrivateKey = ${ENV::TEST_CERTS_DIR}/p384-server-key.pem
++
++[3-SECLEVEL 3 with P-384 key, X25519 ECDHE-client]
++CipherString = ECDHE:@SECLEVEL=3
++VerifyCAFile = ${ENV::TEST_CERTS_DIR}/p384-root.pem
++VerifyMode = Peer
++
++[test-3]
++ExpectedResult = Success
++
++
