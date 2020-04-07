@@ -7625,7 +7625,7 @@ diff -up openssl-1.1.1b/crypto/fips/fips_dsa_selftest.c.fips openssl-1.1.1b/cryp
 +{
 +    DSA *dsa = NULL;
 +    EVP_PKEY *pk = NULL;
-+    int ret = -1;
++    int ret = 0;
 +    BIGNUM *p = NULL, *q = NULL, *g = NULL, *pub_key = NULL, *priv_key = NULL;
 +
 +    fips_load_key_component(p, dsa_test_2048);
@@ -7825,24 +7825,24 @@ diff -up openssl-1.1.1b/crypto/fips/fips_ecdh_selftest.c.fips openssl-1.1.1b/cry
 +        d = BN_bin2bn(ecd->d1, ecd->d1len, d);
 +
 +        if (!x || !y || !d || !ztmp) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +
 +        ec1 = EC_KEY_new_by_curve_name(ecd->curve);
 +        if (!ec1) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +        EC_KEY_set_flags(ec1, EC_FLAG_COFACTOR_ECDH);
 +
 +        if (!EC_KEY_set_public_key_affine_coordinates(ec1, x, y)) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +
 +        if (!EC_KEY_set_private_key(ec1, d)) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +
@@ -7850,30 +7850,30 @@ diff -up openssl-1.1.1b/crypto/fips/fips_ecdh_selftest.c.fips openssl-1.1.1b/cry
 +        y = BN_bin2bn(ecd->y2, ecd->y2len, y);
 +
 +        if (!x || !y) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +
 +        ec2 = EC_KEY_new_by_curve_name(ecd->curve);
 +        if (!ec2) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +        EC_KEY_set_flags(ec1, EC_FLAG_COFACTOR_ECDH);
 +
 +        if (!EC_KEY_set_public_key_affine_coordinates(ec2, x, y)) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +
 +        ecp = EC_KEY_get0_public_key(ec2);
 +        if (!ecp) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +
 +        if (!ECDH_compute_key(ztmp, ecd->zlen, ecp, ec1, 0)) {
-+            rv = -1;
++            rv = 0;
 +            goto err;
 +        }
 +
