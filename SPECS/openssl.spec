@@ -22,7 +22,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.1.1c
-Release: 2%{?dist}.1
+Release: 15%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -62,12 +62,22 @@ Patch47: openssl-1.1.1-ts-sha256-default.patch
 Patch48: openssl-1.1.1-fips-post-rand.patch
 Patch49: openssl-1.1.1-evp-kdf.patch
 Patch50: openssl-1.1.1-ssh-kdf.patch
+Patch60: openssl-1.1.1-krb5-kdf.patch
+Patch61: openssl-1.1.1-edk2-build.patch
+Patch62: openssl-1.1.1-fips-curves.patch
 Patch65: openssl-1.1.1-fips-drbg-selftest.patch
 # Backported fixes including security fixes
 Patch51: openssl-1.1.1-upstream-sync.patch
 Patch52: openssl-1.1.1-s390x-update.patch
 Patch53: openssl-1.1.1-fips-crng-test.patch
 Patch54: openssl-1.1.1-regression-fixes.patch
+Patch55: openssl-1.1.1-arm-update.patch
+Patch56: openssl-1.1.1-s390x-ecc.patch
+Patch57: openssl-1.1.1-cve-2019-1547.patch
+Patch58: openssl-1.1.1-cve-2019-1563.patch
+Patch59: openssl-1.1.1-cve-2019-1549.patch
+Patch63: openssl-1.1.1-tls-compliance.patch
+Patch64: openssl-1.1.1-s390x-sigill.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -178,8 +188,17 @@ cp %{SOURCE13} test/
 %patch52 -p1 -b .s390x-update
 %patch53 -p1 -b .crng-test
 %patch54 -p1 -b .regression
+%patch55 -p1 -b .arm-update
+%patch56 -p1 -b .s390x-ecc
+%patch57 -p1 -b .compute-cofactor
+%patch58 -p1 -b .cms-padding-oracle
+%patch59 -p1 -b .fork-safety
+%patch60 -p1 -b .krb5-kdf
+%patch61 -p1 -b .edk2-build
+%patch62 -p1 -b .fips-curves
+%patch63 -p1 -b .compliance
+%patch64 -p1 -b .s390x-sigill
 %patch65 -p1 -b .drbg-selftest
-
 
 %build
 # Figure out which flags we want to use.
@@ -463,9 +482,43 @@ export LD_LIBRARY_PATH
 %postun libs -p /sbin/ldconfig
 
 %changelog
-* Thu Mar  5 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-2.1
+* Thu Mar  5 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-15
 - add selftest of the RAND_DRBG implementation
+
+* Wed Feb 19 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-14
 - fix incorrect error return value from FIPS_selftest_dsa
+- S390x: properly restore SIGILL signal handler
+
+* Wed Dec  4 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-12
+- additional fix for the edk2 build
+
+* Tue Nov 26 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-9
+- disallow use of SHA-1 signatures in TLS in FIPS mode
+
+* Mon Nov 25 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-8
+- fix CVE-2019-1547 - side-channel weak encryption vulnerability
+- fix CVE-2019-1563 - padding oracle in CMS API
+- fix CVE-2019-1549 - ensure fork safety of the DRBG
+- fix handling of non-FIPS allowed EC curves in FIPS mode
+- fix TLS compliance issues
+
+* Thu Nov 21 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-7
+- backported ARM performance fixes from master
+
+* Wed Nov 20 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-6
+- backport of S390x ECC CPACF enhancements from master
+- FIPS mode: properly disable 1024 bit DSA key generation
+- FIPS mode: skip ED25519 and ED448 algorithms in openssl speed
+- FIPS mode: allow AES-CCM ciphersuites
+
+* Tue Nov 19 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-5
+- make the code suitable for edk2 build
+
+* Thu Nov 14 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-4
+- backport of SSKDF from master
+
+* Wed Nov 13 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-3
+- backport of KBKDF and KRB5KDF from master
 
 * Mon Jun 24 2019 Tomáš Mráz <tmraz@redhat.com> 1.1.1c-2
 - do not try to use EC groups disallowed in FIPS mode
