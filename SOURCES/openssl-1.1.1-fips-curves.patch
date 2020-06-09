@@ -1,6 +1,6 @@
-diff -up openssl-1.1.1c/crypto/ec/ec_curve.c.fips-curves openssl-1.1.1c/crypto/ec/ec_curve.c
---- openssl-1.1.1c/crypto/ec/ec_curve.c.fips-curves	2019-11-25 13:18:40.719532357 +0100
-+++ openssl-1.1.1c/crypto/ec/ec_curve.c	2019-11-25 13:18:40.765531559 +0100
+diff -up openssl-1.1.1g/crypto/ec/ec_curve.c.fips-curves openssl-1.1.1g/crypto/ec/ec_curve.c
+--- openssl-1.1.1g/crypto/ec/ec_curve.c.fips-curves	2020-05-18 12:59:54.839643980 +0200
++++ openssl-1.1.1g/crypto/ec/ec_curve.c	2020-05-18 12:59:54.852644093 +0200
 @@ -13,6 +13,7 @@
  #include <openssl/err.h>
  #include <openssl/obj_mac.h>
@@ -106,18 +106,10 @@ diff -up openssl-1.1.1c/crypto/ec/ec_curve.c.fips-curves openssl-1.1.1c/crypto/e
  }
  
  /* Functions to translate between common NIST curve names and NIDs */
-diff -up openssl-1.1.1c/ssl/t1_lib.c.fips-curves openssl-1.1.1c/ssl/t1_lib.c
---- openssl-1.1.1c/ssl/t1_lib.c.fips-curves	2019-11-25 13:18:40.658533416 +0100
-+++ openssl-1.1.1c/ssl/t1_lib.c	2019-11-26 17:57:15.014742428 +0100
-@@ -20,6 +20,7 @@
- #include "internal/nelem.h"
- #include "ssl_locl.h"
- #include <openssl/ct.h>
-+#include <openssl/crypto.h>
- 
- SSL3_ENC_METHOD const TLSv1_enc_data = {
-     tls1_enc,
-@@ -676,6 +677,36 @@ static const uint16_t tls12_sigalgs[] =
+diff -up openssl-1.1.1g/ssl/t1_lib.c.fips-curves openssl-1.1.1g/ssl/t1_lib.c
+--- openssl-1.1.1g/ssl/t1_lib.c.fips-curves	2020-05-18 12:59:54.797643616 +0200
++++ openssl-1.1.1g/ssl/t1_lib.c	2020-05-18 13:03:54.748725463 +0200
+@@ -678,6 +678,36 @@ static const uint16_t tls12_sigalgs[] =
  #endif
  };
  
@@ -154,20 +146,16 @@ diff -up openssl-1.1.1c/ssl/t1_lib.c.fips-curves openssl-1.1.1c/ssl/t1_lib.c
  #ifndef OPENSSL_NO_EC
  static const uint16_t suiteb_sigalgs[] = {
      TLSEXT_SIGALG_ecdsa_secp256r1_sha256,
-@@ -890,8 +921,11 @@ static const SIGALG_LOOKUP *tls1_get_leg
+@@ -894,6 +924,8 @@ static const SIGALG_LOOKUP *tls1_get_leg
+     }
      if (idx < 0 || idx >= (int)OSSL_NELEM(tls_default_sigalg))
          return NULL;
++    if (FIPS_mode()) /* We do not allow legacy SHA1 signatures in FIPS mode */
++        return NULL;
      if (SSL_USE_SIGALGS(s) || idx != SSL_PKEY_RSA) {
--        const SIGALG_LOOKUP *lu = tls1_lookup_sigalg(tls_default_sigalg[idx]);
-+        const SIGALG_LOOKUP *lu;
+         const SIGALG_LOOKUP *lu = tls1_lookup_sigalg(tls_default_sigalg[idx]);
  
-+        if (FIPS_mode()) /* We do not allow SHA1 signatures in FIPS mode */
-+            return NULL;
-+        lu = tls1_lookup_sigalg(tls_default_sigalg[idx]);
-         if (!tls1_lookup_md(lu, NULL))
-             return NULL;
-         return lu;
-@@ -945,6 +979,9 @@ size_t tls12_get_psigalgs(SSL *s, int se
+@@ -954,6 +986,9 @@ size_t tls12_get_psigalgs(SSL *s, int se
      } else if (s->cert->conf_sigalgs) {
          *psigs = s->cert->conf_sigalgs;
          return s->cert->conf_sigalgslen;
@@ -177,7 +165,7 @@ diff -up openssl-1.1.1c/ssl/t1_lib.c.fips-curves openssl-1.1.1c/ssl/t1_lib.c
      } else {
          *psigs = tls12_sigalgs;
          return OSSL_NELEM(tls12_sigalgs);
-@@ -964,6 +1001,9 @@ int tls_check_sigalg_curve(const SSL *s,
+@@ -973,6 +1008,9 @@ int tls_check_sigalg_curve(const SSL *s,
      if (s->cert->conf_sigalgs) {
          sigs = s->cert->conf_sigalgs;
          siglen = s->cert->conf_sigalgslen;
@@ -187,7 +175,7 @@ diff -up openssl-1.1.1c/ssl/t1_lib.c.fips-curves openssl-1.1.1c/ssl/t1_lib.c
      } else {
          sigs = tls12_sigalgs;
          siglen = OSSL_NELEM(tls12_sigalgs);
-@@ -1582,6 +1622,8 @@ static int tls12_sigalg_allowed(SSL *s,
+@@ -1617,6 +1655,8 @@ static int tls12_sigalg_allowed(const SS
      if (lu->sig == NID_id_GostR3410_2012_256
              || lu->sig == NID_id_GostR3410_2012_512
              || lu->sig == NID_id_GostR3410_2001) {
@@ -196,7 +184,7 @@ diff -up openssl-1.1.1c/ssl/t1_lib.c.fips-curves openssl-1.1.1c/ssl/t1_lib.c
          /* We never allow GOST sig algs on the server with TLSv1.3 */
          if (s->server && SSL_IS_TLS13(s))
              return 0;
-@@ -2720,6 +2762,13 @@ int tls_choose_sigalg(SSL *s, int fatale
+@@ -2842,6 +2882,13 @@ int tls_choose_sigalg(SSL *s, int fatale
                  const uint16_t *sent_sigs;
                  size_t sent_sigslen;
  
