@@ -22,7 +22,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.1.1g
-Release: 5%{?dist}
+Release: 9%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -68,6 +68,10 @@ Patch61: openssl-1.1.1-edk2-build.patch
 Patch62: openssl-1.1.1-fips-curves.patch
 Patch65: openssl-1.1.1-fips-drbg-selftest.patch
 Patch66: openssl-1.1.1-fips-dh.patch
+Patch67: openssl-1.1.1-kdf-selftest.patch
+Patch68: openssl-1.1.1-reneg-no-extms.patch
+Patch69: openssl-1.1.1-alpn-cb.patch
+Patch70: openssl-1.1.1-rewire-fips-drbg.patch
 # Backported fixes including security fixes
 Patch52: openssl-1.1.1-s390x-update.patch
 Patch53: openssl-1.1.1-fips-crng-test.patch
@@ -185,6 +189,11 @@ cp %{SOURCE13} test/
 %patch62 -p1 -b .fips-curves
 %patch65 -p1 -b .drbg-selftest
 %patch66 -p1 -b .fips-dh
+%patch67 -p1 -b .kdf-selftest
+%patch68 -p1 -b .reneg-no-extms
+%patch69 -p1 -b .alpn-cb
+%patch70 -p1 -b .rewire-fips-drbg
+
 
 %build
 # Figure out which flags we want to use.
@@ -468,6 +477,20 @@ export LD_LIBRARY_PATH
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Tue Jun 23 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-9
+- Rewire FIPS_drbg API to use the RAND_DRBG
+- Use the well known DH groups in TLS even for 2048 and 1024 bit parameters
+
+* Mon Jun  8 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-7
+- Disallow dropping Extended Master Secret extension
+  on renegotiation
+- Return alert from s_server if ALPN protocol does not match
+- SHA1 is allowed in @SECLEVEL=2 only if allowed by
+  TLS SigAlgs configuration
+
+* Wed Jun  3 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-6
+- Add FIPS selftest for PBKDF2 and KBKDF
+
 * Wed May 27 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-5
 - Allow only well known DH groups in the FIPS mode
 
