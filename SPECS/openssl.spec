@@ -22,7 +22,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.1.1g
-Release: 9%{?dist}
+Release: 11%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -477,6 +477,9 @@ export LD_LIBRARY_PATH
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Mon Jul 20 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-11
+- Further changes for SP 800-56A rev3 requirements
+
 * Tue Jun 23 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-9
 - Rewire FIPS_drbg API to use the RAND_DRBG
 - Use the well known DH groups in TLS even for 2048 and 1024 bit parameters
