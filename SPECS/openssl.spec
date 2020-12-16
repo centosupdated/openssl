@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.2k
-Release: 19%{?dist}
+Release: 21%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -110,6 +110,7 @@ Patch108: openssl-1.0.2k-cve-2018-0734.patch
 Patch109: openssl-1.0.2k-cve-2019-1559.patch
 Patch110: openssl-1.0.2k-fix-one-and-done.patch
 Patch111: openssl-1.0.2k-fix-9-lives.patch
+Patch112: openssl-1.0.2k-cve-2020-1971.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -252,6 +253,7 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch109 -p1 -b .padding-oracle
 %patch110 -p1 -b .one-and-done
 %patch111 -p1 -b .9-lives
+%patch112 -p1 -b .null-dereference
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -551,6 +553,12 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Fri Dec  4 2020 Sahana Prasad <sahana@redhat.com> 1.0.2k-21
+- remove ASN1_F_ASN1_ITEM_EMBED_D2I from openssl-1.0.2k-cve-2020-1971.patch
+
+* Fri Dec  4 2020 Sahana Prasad <sahana@redhat.com> 1.0.2k-20
+- fix CVE-2020-1971 openssl: EDIPARTYNAME NULL pointer de-reference
+
 * Tue Apr  9 2019 Tomáš Mráz <tmraz@redhat.com> 1.0.2k-19
 - close the RSA decryption 9 lives of Bleichenbacher cat
   timing side channel (#1649568)
