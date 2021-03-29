@@ -22,7 +22,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.1.1g
-Release: 12%{?dist}
+Release: 15%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -79,6 +79,8 @@ Patch55: openssl-1.1.1-arm-update.patch
 Patch56: openssl-1.1.1-s390x-ecc.patch
 Patch57: openssl-1.1.1-explicit-params.patch
 Patch71: openssl-1.1.1-CVE-2020-1971.patch
+Patch72: openssl-1.1.1-CVE-2021-3449.patch
+Patch73: openssl-1.1.1-CVE-2021-3450.patch
 
 License: OpenSSL and ASL 2.0
 URL: http://www.openssl.org/
@@ -197,6 +199,8 @@ cp %{SOURCE13} test/
 %patch70 -p1 -b .rewire-fips-drbg
 %patch57 -p1 -b .explicit-params
 %patch71 -p1 -b .null-dereference
+%patch72 -p1 -b .sig-alg-null-dereference
+%patch73 -p1 -b .bypass-strict-flag
 
 
 %build
@@ -481,6 +485,16 @@ export LD_LIBRARY_PATH
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Thu Mar 25 2021 Sahana Prasad <sahana@redhat.com> 1.1.1g-15
+- version bump
+
+* Wed Mar  24 2021 Sahana Prasad <sahana@redhat.com> 1.1.1g-14
+- CVE-2021-3450 openssl: CA certificate check
+  bypass with X509_V_FLAG_X509_STRICT
+
+* Wed Mar  24 2021 Sahana Prasad <sahana@redhat.com> 1.1.1g-13
+- Fix CVE-2021-3449 NULL pointer deref in signature_algorithms processing
+
 * Fri Dec  4 2020 Sahana Prasad <sahana@redhat.com> 1.1.1g-12
 - Fix CVE-2020-1971 ediparty null pointer dereference
 
