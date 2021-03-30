@@ -22,7 +22,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.1.1g
-Release: 9%{?dist}
+Release: 12%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -77,6 +77,8 @@ Patch52: openssl-1.1.1-s390x-update.patch
 Patch53: openssl-1.1.1-fips-crng-test.patch
 Patch55: openssl-1.1.1-arm-update.patch
 Patch56: openssl-1.1.1-s390x-ecc.patch
+Patch57: openssl-1.1.1-explicit-params.patch
+Patch71: openssl-1.1.1-CVE-2020-1971.patch
 
 License: OpenSSL and ASL 2.0
 URL: http://www.openssl.org/
@@ -193,6 +195,8 @@ cp %{SOURCE13} test/
 %patch68 -p1 -b .reneg-no-extms
 %patch69 -p1 -b .alpn-cb
 %patch70 -p1 -b .rewire-fips-drbg
+%patch57 -p1 -b .explicit-params
+%patch71 -p1 -b .null-dereference
 
 
 %build
@@ -477,6 +481,16 @@ export LD_LIBRARY_PATH
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Fri Dec  4 2020 Sahana Prasad <sahana@redhat.com> 1.1.1g-12
+- Fix CVE-2020-1971 ediparty null pointer dereference
+
+* Mon Nov  2 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-11.1
+- Implemented new FIPS requirements in regards to KDF and DH selftests
+- Disallow certificates with explicit EC parameters
+
+* Mon Jul 20 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-11
+- Further changes for SP 800-56A rev3 requirements
+
 * Tue Jun 23 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-9
 - Rewire FIPS_drbg API to use the RAND_DRBG
 - Use the well known DH groups in TLS even for 2048 and 1024 bit parameters
