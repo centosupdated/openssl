@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.2k
-Release: 21%{?dist}
+Release: 22%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -111,6 +111,8 @@ Patch109: openssl-1.0.2k-cve-2019-1559.patch
 Patch110: openssl-1.0.2k-fix-one-and-done.patch
 Patch111: openssl-1.0.2k-fix-9-lives.patch
 Patch112: openssl-1.0.2k-cve-2020-1971.patch
+Patch113: openssl-1.0.2k-cve-2021-23840.patch
+Patch114: openssl-1.0.2k-cve-2021-23841.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -254,6 +256,8 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch110 -p1 -b .one-and-done
 %patch111 -p1 -b .9-lives
 %patch112 -p1 -b .null-dereference
+%patch113 -p1 -b .int-overflow
+%patch114 -p1 -b .null-hash-deref
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -553,6 +557,12 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Wed Sep  1 2021 Sahana Prasad <sahana@redhat.com> 1.0.2k-22
+- fix CVE-2021-23841 openssl: NULL pointer dereference
+  in X509_issuer_and_serial_hash()
+- fix CVE-2021-23840 openssl: integer overflow in CipherUpdate
+- Resolves: rhbz#1932132, rhbz#1932126
+
 * Fri Dec  4 2020 Sahana Prasad <sahana@redhat.com> 1.0.2k-21
 - remove ASN1_F_ASN1_ITEM_EMBED_D2I from openssl-1.0.2k-cve-2020-1971.patch
 
