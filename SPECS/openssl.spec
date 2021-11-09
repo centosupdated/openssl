@@ -21,8 +21,8 @@
 
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
-Version: 1.1.1g
-Release: 15%{?dist}
+Version: 1.1.1k
+Release: 4%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -42,8 +42,7 @@ Patch1: openssl-1.1.1-build.patch
 Patch2: openssl-1.1.1-defaults.patch
 Patch3: openssl-1.1.1-no-html.patch
 Patch4: openssl-1.1.1-man-rename.patch
-# Bug fixes
-Patch21: openssl-1.1.0-issuer-hash.patch
+
 # Functionality changes
 Patch31: openssl-1.1.1-conf-paths.patch
 Patch32: openssl-1.1.1-version-add-engines.patch
@@ -54,7 +53,6 @@ Patch38: openssl-1.1.1-no-weak-verify.patch
 Patch40: openssl-1.1.1-sslv3-keep-abi.patch
 Patch41: openssl-1.1.1-system-cipherlist.patch
 Patch42: openssl-1.1.1-fips.patch
-Patch43: openssl-1.1.1-ignore-bound.patch
 Patch44: openssl-1.1.1-version-override.patch
 Patch45: openssl-1.1.1-weak-ciphers.patch
 Patch46: openssl-1.1.1-seclevel.patch
@@ -69,18 +67,20 @@ Patch62: openssl-1.1.1-fips-curves.patch
 Patch65: openssl-1.1.1-fips-drbg-selftest.patch
 Patch66: openssl-1.1.1-fips-dh.patch
 Patch67: openssl-1.1.1-kdf-selftest.patch
-Patch68: openssl-1.1.1-reneg-no-extms.patch
 Patch69: openssl-1.1.1-alpn-cb.patch
 Patch70: openssl-1.1.1-rewire-fips-drbg.patch
+Patch76: openssl-1.1.1-cleanup-peer-point-reneg.patch
+Patch77: openssl-1.1.1-s390x-aes.patch
+Patch78: openssl-1.1.1-detected-addr-ipv6.patch
+Patch79: openssl-1.1.1-servername-cb.patch
+Patch80: openssl-1.1.1-s390x-aes-tests.patch
 # Backported fixes including security fixes
 Patch52: openssl-1.1.1-s390x-update.patch
 Patch53: openssl-1.1.1-fips-crng-test.patch
 Patch55: openssl-1.1.1-arm-update.patch
 Patch56: openssl-1.1.1-s390x-ecc.patch
-Patch57: openssl-1.1.1-explicit-params.patch
-Patch71: openssl-1.1.1-CVE-2020-1971.patch
-Patch72: openssl-1.1.1-CVE-2021-3449.patch
-Patch73: openssl-1.1.1-CVE-2021-3450.patch
+Patch74: openssl-1.1.1-addrconfig.patch
+Patch75: openssl-1.1.1-tls13-curves.patch
 
 License: OpenSSL and ASL 2.0
 URL: http://www.openssl.org/
@@ -164,8 +164,6 @@ cp %{SOURCE13} test/
 %patch3 -p1 -b .no-html  %{?_rawbuild}
 %patch4 -p1 -b .man-rename
 
-%patch21 -p1 -b .issuer-hash
-
 %patch31 -p1 -b .conf-paths
 %patch32 -p1 -b .version-add-engines
 %patch33 -p1 -b .dgst
@@ -175,7 +173,6 @@ cp %{SOURCE13} test/
 %patch40 -p1 -b .sslv3-abi
 %patch41 -p1 -b .system-cipherlist
 %patch42 -p1 -b .fips
-%patch43 -p1 -b .ignore-bound
 %patch44 -p1 -b .version-override
 %patch45 -p1 -b .weak-ciphers
 %patch46 -p1 -b .seclevel
@@ -194,13 +191,15 @@ cp %{SOURCE13} test/
 %patch65 -p1 -b .drbg-selftest
 %patch66 -p1 -b .fips-dh
 %patch67 -p1 -b .kdf-selftest
-%patch68 -p1 -b .reneg-no-extms
 %patch69 -p1 -b .alpn-cb
 %patch70 -p1 -b .rewire-fips-drbg
-%patch57 -p1 -b .explicit-params
-%patch71 -p1 -b .null-dereference
-%patch72 -p1 -b .sig-alg-null-dereference
-%patch73 -p1 -b .bypass-strict-flag
+%patch74 -p1 -b .addrconfig
+%patch75 -p1 -b .tls13-curves
+%patch76 -p1 -b .cleanup-reneg
+%patch77 -p1 -b .s390x-aes
+%patch78 -p1 -b .addr-ipv6
+%patch79 -p1 -b .servername-cb
+%patch80 -p1 -b .s390x-test-aes
 
 
 %build
@@ -485,20 +484,47 @@ export LD_LIBRARY_PATH
 %postun libs -p /sbin/ldconfig
 
 %changelog
-* Thu Mar 25 2021 Sahana Prasad <sahana@redhat.com> 1.1.1g-15
-- version bump
+* Fri Jul 16 2021 Sahana Prasad <sahana@redhat.com> - 1:1.1.1k-4
+- Fixes bugs in s390x AES code.
+- Uses the first detected address family if IPv6 is not available
+- Reverts the changes in https://github.com/openssl/openssl/pull/13305
+  as it introduces a regression if server has a DSA key pair, the handshake fails
+  when the protocol is not explicitly set to TLS 1.2. However, if the patch is reverted,
+  it has an effect on the "ssl_reject_handshake" feature in nginx. Although, this feature
+  will continue to work, TLS 1.3 protocol becomes unavailable/disabled. This is already
+  known - https://trac.nginx.org/nginx/ticket/2071#comment:1
+  As per https://github.com/openssl/openssl/issues/16075#issuecomment-879939938, nginx
+  could early callback instead of servername callback.
+- Resolves: rhbz#1978214
+- Related: rhbz#1934534
 
-* Wed Mar  24 2021 Sahana Prasad <sahana@redhat.com> 1.1.1g-14
-- CVE-2021-3450 openssl: CA certificate check
-  bypass with X509_V_FLAG_X509_STRICT
+* Thu Jun 24 2021 Sahana Prasad <sahana@redhat.com> - 1:1.1.1k-3
+- Cleansup the peer point formats on renegotiation
+- Resolves rhbz#1965362
 
-* Wed Mar  24 2021 Sahana Prasad <sahana@redhat.com> 1.1.1g-13
+* Wed Jun 23 2021 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:1.1.1k-2
+- Fixes FIPS_selftest to work in FIPS mode. Resolves: rhbz#1940085
+- Using safe primes for FIPS DH self-test
+
+* Mon May 24 2021 Sahana Prasad <sahana@redhat.com> 1.1.1k-1
+- Update to version 1.1.1k
+
+* Mon Apr 26 2021 Daiki Ueno <dueno@redhat.com> 1.1.1g-16
+- Use AI_ADDRCONFIG only when explicit host name is given
+- Allow only curves defined in RFC 8446 in TLS 1.3
+
+* Fri Apr 16 2021 Dmitry Belyavski <dbelyavs@redhat.com> 1.1.1g-15
+- Remove 2-key 3DES test from FIPS_selftest
+
+* Mon Mar 29 2021 Sahana Prasad <sahana@redhat.com> 1.1.1g-14
+- Fix CVE-2021-3450 openssl: CA certificate check bypass with
+  X509_V_FLAG_X509_STRICT
 - Fix CVE-2021-3449 NULL pointer deref in signature_algorithms processing
 
-* Fri Dec  4 2020 Sahana Prasad <sahana@redhat.com> 1.1.1g-12
+* Fri Dec  4 2020 Sahana Prasad <sahana@redhat.com> 1.1.1g-13
 - Fix CVE-2020-1971 ediparty null pointer dereference
 
-* Mon Nov  2 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-11.1
+* Fri Oct 23 2020 Tomáš Mráz <tmraz@redhat.com> 1.1.1g-12
 - Implemented new FIPS requirements in regards to KDF and DH selftests
 - Disallow certificates with explicit EC parameters
 
