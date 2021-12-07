@@ -1,0 +1,12 @@
+diff -up openssl-3.0.0/apps/s_client.c.coverity openssl-3.0.0/apps/s_client.c
+--- openssl-3.0.0/apps/s_client.c.coverity	2021-10-07 16:59:37.938432118 +0200
++++ openssl-3.0.0/apps/s_client.c	2021-10-07 17:00:52.994075755 +0200
+@@ -3040,6 +3040,8 @@ int s_client_main(int argc, char **argv)
+ #endif
+     OPENSSL_free(connectstr);
+     OPENSSL_free(bindstr);
++    OPENSSL_free(bindhost);
++    OPENSSL_free(bindport);
+     OPENSSL_free(host);
+     OPENSSL_free(port);
+     OPENSSL_free(thost);

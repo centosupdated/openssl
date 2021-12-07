@@ -309,7 +309,7 @@ diff -up openssl-3.0.0-beta1/Configure.sys-default openssl-3.0.0-beta1/Configure
 +#
  # --banner=".." Output specified text instead of default completion banner
  #
- # --cross-compile-prefix Add specified prefix to binutils components.
+ # -w            Don't wait after showing a Configure warning
 @@ -385,6 +389,7 @@ $config{prefix}="";
  $config{openssldir}="";
  $config{processor}="";
