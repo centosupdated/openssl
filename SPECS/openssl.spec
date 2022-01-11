@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.2k
-Release: 22%{?dist}
+Release: 23%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -113,6 +113,7 @@ Patch111: openssl-1.0.2k-fix-9-lives.patch
 Patch112: openssl-1.0.2k-cve-2020-1971.patch
 Patch113: openssl-1.0.2k-cve-2021-23840.patch
 Patch114: openssl-1.0.2k-cve-2021-23841.patch
+Patch115: openssl-1.0.2k-cve-2021-3712.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -258,6 +259,7 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch112 -p1 -b .null-dereference
 %patch113 -p1 -b .int-overflow
 %patch114 -p1 -b .null-hash-deref
+%patch115 -p1 -b .read-buff
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -557,6 +559,10 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Sat Nov 20 2021 Sahana Prasad <sahana@redhat.com> 1.0.2k-23
+- fixes CVE-2021-3712 openssl: Read buffer overruns processing ASN.1 strings
+- Resolves: rhbz#1996054
+
 * Wed Sep  1 2021 Sahana Prasad <sahana@redhat.com> 1.0.2k-22
 - fix CVE-2021-23841 openssl: NULL pointer dereference
   in X509_issuer_and_serial_hash()
