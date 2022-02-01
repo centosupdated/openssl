@@ -15,7 +15,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 3.0.0
-Release: 5%{?dist}
+Release: 6%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -65,6 +65,8 @@ Patch32: 0032-Force-fips.patch
 Patch33: 0033-FIPS-embed-hmac.patch
 # Comment out fipsinstall command-line utility
 Patch34: 0034.fipsinstall_disable.patch
+# Skip unavailable algorithms running `openssl speed`
+Patch35: 0035-speed-skip-unavailable-dgst.patch
 # Tmp: coverity
 Patch100: 0100-coverity.patch
 
@@ -398,6 +400,10 @@ install -m644 %{SOURCE9} \
 %ldconfig_scriptlets libs
 
 %changelog
+* Tue Dec 21 2021 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.0-6
+- openssl speed should run in FIPS mode
+- Related: rhbz#1977318
+
 * Wed Nov 24 2021 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.0-5
 - rebuilt for spec cleanup
 - Related: rhbz#1985362
