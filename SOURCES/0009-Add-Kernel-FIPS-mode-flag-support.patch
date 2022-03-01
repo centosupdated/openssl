@@ -56,12 +56,12 @@ diff -up openssl-3.0.0-alpha13/crypto/context.c.kernel-fips openssl-3.0.0-alpha1
      return CRYPTO_THREAD_init_local(&default_context_thread_local, NULL)
          && context_init(&default_context_int);
  }
-diff -up openssl-3.0.0/include/internal/provider.h.embed-fips openssl-3.0.0/include/internal/provider.h
---- openssl-3.0.0/include/internal/provider.h.embed-fips	2021-11-12 12:18:36.215333452 +0100
-+++ openssl-3.0.0/include/internal/provider.h	2021-11-12 12:22:41.298409269 +0100
-@@ -109,6 +109,9 @@ int ossl_provider_init_as_child(OSSL_LIB
-                                 const OSSL_CORE_HANDLE *handle,
+diff -up openssl-3.0.1/include/internal/provider.h.embed-fips openssl-3.0.1/include/internal/provider.h
+--- openssl-3.0.1/include/internal/provider.h.embed-fips	2022-01-11 13:13:08.323238760 +0100
++++ openssl-3.0.1/include/internal/provider.h	2022-01-11 13:13:43.522558909 +0100
+@@ -110,6 +110,9 @@ int ossl_provider_init_as_child(OSSL_LIB
                                  const OSSL_DISPATCH *in);
+ void ossl_provider_deinit_child(OSSL_LIB_CTX *ctx);
  
 +/* FIPS flag access */
 +int ossl_get_kernel_fips_flag(void);
