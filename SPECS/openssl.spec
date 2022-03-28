@@ -23,7 +23,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 1.0.2k
-Release: 24%{?dist}
+Release: 25%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -114,6 +114,7 @@ Patch112: openssl-1.0.2k-cve-2020-1971.patch
 Patch113: openssl-1.0.2k-cve-2021-23840.patch
 Patch114: openssl-1.0.2k-cve-2021-23841.patch
 Patch115: openssl-1.0.2k-cve-2021-3712.patch
+Patch116: openssl-1.0.2k-cve-2022-0778.patch
 
 License: OpenSSL
 Group: System Environment/Libraries
@@ -260,6 +261,7 @@ cp %{SOURCE12} %{SOURCE13} crypto/ec/
 %patch113 -p1 -b .int-overflow
 %patch114 -p1 -b .null-hash-deref
 %patch115 -p1 -b .read-buff
+%patch116 -p1 -b .cve-2022-0778
 
 sed -i 's/SHLIB_VERSION_NUMBER "1.0.0"/SHLIB_VERSION_NUMBER "%{version}"/' crypto/opensslv.h
 
@@ -559,6 +561,10 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/fipscanister.*
 %postun libs -p /sbin/ldconfig
 
 %changelog
+* Wed Mar 23 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:1.0.2k-25
+- Fixes CVE-2022-2078 Infinite loop in BN_mod_sqrt() reachable when parsing certificates
+- Related: rhbz#2067160
+
 * Thu Jan 13 2022 Sahana Prasad <sahana@redhat.com> 1.0.2k-24
 - Updates patch openssl-1.0.2k-cve-2021-3712.patch to only free on push failure.
 - Resolves: rhbz#2039993
