@@ -15,7 +15,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 3.0.1
-Release: 5%{?dist}
+Release: 20%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -53,6 +53,9 @@ Patch8: 0008-Add-FIPS_mode-compatibility-macro.patch
 Patch9: 0009-Add-Kernel-FIPS-mode-flag-support.patch
 # remove unsupported EC curves
 Patch11: 0011-Remove-EC-curves.patch
+# Disable explicit EC curves
+# https://bugzilla.redhat.com/show_bug.cgi?id=1977867
+Patch12: 0012-Disable-explicit-ec.patch
 # Instructions to load legacy provider in openssl.cnf
 Patch24: 0024-load-legacy-prov.patch
 # Tmp: test name change
@@ -71,6 +74,18 @@ Patch45: 0045-FIPS-services-minimize.patch
 Patch46: 0046-FIPS-s390x-hardening.patch
 # Execute KATS before HMAC verification
 Patch47: 0047-FIPS-early-KATS.patch
+# Backport of correctly handle 2^14 byte long records #17538
+Patch48: 0048-correctly-handle-records.patch
+# Selectively disallow SHA1 signatures
+Patch49: 0049-Selectively-disallow-SHA1-signatures.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2049265
+Patch50: 0050-FIPS-enable-pkcs12-mac.patch
+# Backport of patch for RHEL for Edge rhbz #2027261
+Patch51: 0051-Support-different-R_BITS-lengths-for-KBKDF.patch
+# Allow SHA1 in seclevel 2 if rh-allow-sha1-signatures = yes
+Patch52: 0052-Allow-SHA1-in-seclevel-2-if-rh-allow-sha1-signatures.patch
+# CVE 2022-0778
+Patch53: 0053-CVE-2022-0778.patch
 
 License: ASL 2.0
 URL: http://www.openssl.org/
@@ -203,6 +218,7 @@ RPM_OPT_FLAGS="$RPM_OPT_FLAGS -Wa,--noexecstack -Wa,--generate-missing-build-not
 
 export HASHBANGPERL=/usr/bin/perl
 
+%define fips %{version}-%(date +%Y%m%d)
 # ia64, x86_64, ppc are OK by default
 # Configure the build tree.  Override OpenSSL defaults with known-good defaults
 # usable on all platforms.  The Configure script already knows to use -fPIC and
@@ -213,7 +229,7 @@ export HASHBANGPERL=/usr/bin/perl
 	zlib enable-camellia enable-seed enable-rfc3779 enable-sctp \
 	enable-cms enable-md2 enable-rc5 enable-ktls enable-fips\
 	no-mdc2 no-ec2m no-sm2 no-sm4 enable-buildtest-c++\
-	shared  ${sslarch} $RPM_OPT_FLAGS '-DDEVRANDOM="\"/dev/urandom\""'
+	shared  ${sslarch} $RPM_OPT_FLAGS '-DDEVRANDOM="\"/dev/urandom\"" -DREDHAT_FIPS_VERSION="\"%{fips}\""'
 
 # Do not run this in a production package the FIPS symbols must be patched-in
 #util/mkdef.pl crypto update
@@ -242,6 +258,8 @@ patch -p1 < %{SOURCE14}
 
 OPENSSL_ENABLE_MD5_VERIFY=
 export OPENSSL_ENABLE_MD5_VERIFY
+OPENSSL_ENABLE_SHA1_SIGNATURES=
+export OPENSSL_ENABLE_SHA1_SIGNATURES
 OPENSSL_SYSTEM_CIPHERS_OVERRIDE=xyz_nonexistent_file
 export OPENSSL_SYSTEM_CIPHERS_OVERRIDE
 #embed HMAC into fips provider for test run
@@ -398,6 +416,70 @@ install -m644 %{SOURCE9} \
 %ldconfig_scriptlets libs
 
 %changelog
+* Fri Mar 18 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-20
+- Fix acceptance of SHA-1 certificates with rh-allow-sha1-signatures = yes when
+  no OpenSSL library context is set
+- Resolves: rhbz#2063306
+
+* Fri Mar 18 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-19
+- Fix TLS connections with SHA1 signatures if rh-allow-sha1-signatures = yes
+- Resolves: rhbz#2063306
+
+* Wed Mar 16 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-18
+- CVE-2022-0778 fix
+- Resolves: rhbz#2062314
+
+* Thu Mar 10 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-15.1
+- Fix invocation of EVP_PKEY_CTX_set_rsa_padding(RSA_PKCS1_PSS_PADDING) before
+  setting an allowed digest with EVP_PKEY_CTX_set_signature_md()
+- Resolves: rhbz#2061607
+
+* Tue Mar 01 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-14.1
+- Allow SHA1 in SECLEVEL 2 if rh-allow-sha1-signatures = yes
+- Resolves: rhbz#2031742
+
+* Fri Feb 25 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-14
+- Prevent use of SHA1 with ECDSA
+- Resolves: rhbz#2031742
+
+* Fri Feb 25 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-13
+- OpenSSL will generate keys with prime192v1 curve if it is provided using explicit parameters
+- Resolves: rhbz#1977867
+
+* Thu Feb 24 2022 Peter Robinson <pbrobinson@fedoraproject.org> - 1:3.0.1-12
+- Support KBKDF (NIST SP800-108) with an R value of 8bits
+- Resolves: rhbz#2027261
+
+* Wed Feb 23 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-11
+- Allow SHA1 usage in MGF1 for RSASSA-PSS signatures
+- Resolves: rhbz#2031742
+
+* Wed Feb 23 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-10
+- rebuilt
+
+* Tue Feb 22 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-9
+- Allow SHA1 usage in HMAC in TLS
+- Resolves: rhbz#2031742
+
+* Tue Feb 22 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-8
+- OpenSSL will generate keys with prime192v1 curve if it is provided using explicit parameters
+- Resolves: rhbz#1977867
+- pkcs12 export broken in FIPS mode
+- Resolves: rhbz#2049265
+
+* Tue Feb 22 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-8
+- Disable SHA1 signature creation and verification by default
+- Set rh-allow-sha1-signatures = yes to re-enable
+- Resolves: rhbz#2031742
+
+* Thu Feb 03 2022 Sahana Prasad <sahana@redhat.com> - 1:3.0.1-7
+- s_server: correctly handle 2^14 byte long records
+- Resolves: rhbz#2042011
+
+* Tue Feb 01 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-6
+- Adjust FIPS provider version
+- Related: rhbz#2026445
+
 * Wed Jan 26 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-5
 - On the s390x, zeroize all the copies of TLS premaster secret
 - Related: rhbz#2040448
