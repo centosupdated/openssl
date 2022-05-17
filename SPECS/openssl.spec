@@ -15,7 +15,7 @@
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 3.0.1
-Release: 20%{?dist}
+Release: 23%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -86,6 +86,12 @@ Patch51: 0051-Support-different-R_BITS-lengths-for-KBKDF.patch
 Patch52: 0052-Allow-SHA1-in-seclevel-2-if-rh-allow-sha1-signatures.patch
 # CVE 2022-0778
 Patch53: 0053-CVE-2022-0778.patch
+# https://github.com/openssl/openssl/pull/17324
+Patch55: 0055-nonlegacy-fetch-null-deref.patch
+# https://github.com/openssl/openssl/pull/18103
+Patch56: 0056-strcasecmp.patch
+# https://github.com/openssl/openssl/pull/18175
+Patch57: 0057-strcasecmp-fix.patch
 
 License: ASL 2.0
 URL: http://www.openssl.org/
@@ -416,6 +422,18 @@ install -m644 %{SOURCE9} \
 %ldconfig_scriptlets libs
 
 %changelog
+* Tue Apr 26 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-23
+- Update missing initialization patch with feedback from upstream
+  Resolves: rhbz#2076654
+
+* Fri Apr 22 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-22
+- Invocation of the missing initialization
+- Resolves: rhbz#2076654
+
+* Wed Apr 20 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-21
+- Fix openssl curl error with LANG=tr_TR.utf8
+- Resolves: rhbz#2076654
+
 * Fri Mar 18 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-20
 - Fix acceptance of SHA-1 certificates with rh-allow-sha1-signatures = yes when
   no OpenSSL library context is set
