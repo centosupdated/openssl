@@ -1427,7 +1427,7 @@ index f4605dcd6ce5..fc17a958ce26 100644
 +
  #define ALGC(NAMES, FUNC, CHECK) { { NAMES, FIPS_DEFAULT_PROPERTIES, FUNC }, CHECK }
  #define ALG(NAMES, FUNC) ALGC(NAMES, FUNC, NULL)
- #define ALGCU(NAMES, FUNC, CHECK) { { NAMES, FIPS_UNAPPROVED_PROPERTIES, FUNC }, CHECK }
+ extern OSSL_FUNC_core_thread_start_fn *c_thread_start;
 @@ -486,6 +503,23 @@ static const OSSL_ALGORITHM *fips_query(void *provctx, int operation_id,
      return NULL;
  }
