@@ -29,7 +29,7 @@ print(string.sub(hash, 0, 16))
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
 Version: 3.0.1
-Release: 41%{?dist}
+Release: 43%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
@@ -162,6 +162,8 @@ Patch76: 0076-FIPS-140-3-DRBG.patch
 Patch77: 0077-FIPS-140-3-zeroization.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2114772
 Patch78: 0078-Add-FIPS-indicator-parameter-to-HKDF.patch
+#https://bugzilla.redhat.com/show_bug.cgi?id=2137723
+Patch79: 0079-CVE-2022-3602.patch
 
 License: ASL 2.0
 URL: http://www.openssl.org/
@@ -492,6 +494,14 @@ install -m644 %{SOURCE9} \
 %ldconfig_scriptlets libs
 
 %changelog
+* Wed Oct 26 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-43
+- CVE-2022-3602: X.509 Email Address Buffer Overflow - running tests
+  Resolves: CVE-2022-3602
+
+* Wed Oct 26 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-42
+- CVE-2022-3602: X.509 Email Address Buffer Overflow
+  Resolves: CVE-2022-3602
+
 * Thu Aug 11 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-41
 - Zeroize public keys as required by FIPS 140-3
   Resolves: rhbz#2115861
