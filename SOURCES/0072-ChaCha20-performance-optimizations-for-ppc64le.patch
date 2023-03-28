@@ -1311,7 +1311,7 @@ index c12cb9c..2a819b2 100644
  
    $CHACHAASM_c64xplus=chacha-c64xplus.s
 @@ -29,6 +29,7 @@ SOURCE[../../libcrypto]=$CHACHAASM
- GENERATE[chacha-x86.s]=asm/chacha-x86.pl
+ GENERATE[chacha-x86.S]=asm/chacha-x86.pl
  GENERATE[chacha-x86_64.s]=asm/chacha-x86_64.pl
  GENERATE[chacha-ppc.s]=asm/chacha-ppc.pl
 +GENERATE[chachap10-ppc.s]=asm/chachap10-ppc.pl

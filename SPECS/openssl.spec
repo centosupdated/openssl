@@ -28,13 +28,13 @@ print(string.sub(hash, 0, 16))
 
 Summary: Utilities from the general purpose cryptography library with TLS implementation
 Name: openssl
-Version: 3.0.1
-Release: 41%{?dist}
+Version: 3.0.7
+Release: 5%{?dist}
 Epoch: 1
 # We have to remove certain patented algorithms from the openssl source
 # tarball with the hobble-openssl script which is included below.
 # The original openssl upstream tarball cannot be shipped in the .src.rpm.
-Source: openssl-%{version}-hobbled.tar.xz
+Source: openssl-%{version}-hobbled.tar.gz
 Source1: hobble-openssl
 Source2: Makefile.certificate
 Source3: genpatches
@@ -70,12 +70,6 @@ Patch11: 0011-Remove-EC-curves.patch
 # Disable explicit EC curves
 # https://bugzilla.redhat.com/show_bug.cgi?id=2066412
 Patch12: 0012-Disable-explicit-ec.patch
-# https://github.com/openssl/openssl/pull/17981
-Patch13: 0013-FIPS-provider-explicit-ec.patch
-# https://github.com/openssl/openssl/pull/17998
-Patch14: 0014-FIPS-disable-explicit-ec.patch
-# https://github.com/openssl/openssl/pull/18609
-Patch15: 0015-FIPS-decoded-from-explicit.patch
 # Instructions to load legacy provider in openssl.cnf
 Patch24: 0024-load-legacy-prov.patch
 # Tmp: test name change
@@ -92,12 +86,8 @@ Patch35: 0035-speed-skip-unavailable-dgst.patch
 Patch44: 0044-FIPS-140-3-keychecks.patch
 # Minimize fips services
 Patch45: 0045-FIPS-services-minimize.patch
-# Backport of s390x hardening, https://github.com/openssl/openssl/pull/17486
-Patch46: 0046-FIPS-s390x-hardening.patch
 # Execute KATS before HMAC verification
 Patch47: 0047-FIPS-early-KATS.patch
-# Backport of correctly handle 2^14 byte long records #17538
-Patch48: 0048-correctly-handle-records.patch
 # Selectively disallow SHA1 signatures
 Patch49: 0049-Selectively-disallow-SHA1-signatures.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2049265
@@ -106,16 +96,12 @@ Patch50: 0050-FIPS-enable-pkcs12-mac.patch
 Patch51: 0051-Support-different-R_BITS-lengths-for-KBKDF.patch
 # Allow SHA1 in seclevel 2 if rh-allow-sha1-signatures = yes
 Patch52: 0052-Allow-SHA1-in-seclevel-2-if-rh-allow-sha1-signatures.patch
-# CVE 2022-0778
-Patch53: 0053-CVE-2022-0778.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=2004915, backport of 2c0f7d46b8449423446cfe1e52fc1e1ecd506b62
-Patch54: 0054-Replace-size-check-with-more-meaningful-pubkey-check.patch
-# https://github.com/openssl/openssl/pull/17324
-Patch55: 0055-nonlegacy-fetch-null-deref.patch
-# https://github.com/openssl/openssl/pull/18103
+# Originally from https://github.com/openssl/openssl/pull/18103
+# As we rebased to 3.0.7 and used the version of the function
+# not matching the upstream one, we have to use aliasing.
+# When we eliminate this patch, the `-Wl,--allow-multiple-definition`
+# should also be removed
 Patch56: 0056-strcasecmp.patch
-# https://github.com/openssl/openssl/pull/18175
-Patch57: 0057-strcasecmp-fix.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2053289
 Patch58: 0058-FIPS-limit-rsa-encrypt.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2069235
@@ -123,25 +109,9 @@ Patch60: 0060-FIPS-KAT-signature-tests.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2087147
 Patch61: 0061-Deny-SHA-1-signature-verification-in-FIPS-provider.patch
 Patch62: 0062-fips-Expose-a-FIPS-indicator.patch
-# https://github.com/openssl/openssl/pull/18141
-Patch63: 0063-CVE-2022-1473.patch
-# upstream commits 55c80c222293a972587004c185dc5653ae207a0e 2eda98790c5c2741d76d23cc1e74b0dc4f4b391a
-Patch64: 0064-CVE-2022-1343.diff
-# upstream commit 1ad73b4d27bd8c1b369a3cd453681d3a4f1bb9b2
-Patch65: 0065-CVE-2022-1292.patch
-# https://github.com/openssl/openssl/pull/18444
-# https://github.com/openssl/openssl/pull/18467
-Patch66: 0066-replace-expired-certs.patch
-# https://github.com/openssl/openssl/pull/18512
-Patch67: 0067-fix-ppc64-montgomery.patch
-#https://github.com/openssl/openssl/commit/2c9c35870601b4a44d86ddbf512b38df38285cfa
-#https://github.com/openssl/openssl/commit/8a3579a7b7067a983e69a4eda839ac408c120739
-Patch68: 0068-CVE-2022-2068.patch
-# https://github.com/openssl/openssl/commit/a98f339ddd7e8f487d6e0088d4a9a42324885a93
-# https://github.com/openssl/openssl/commit/52d50d52c2f1f4b70d37696bfa74fe5e581e7ba8
-Patch69: 0069-CVE-2022-2097.patch
-# https://github.com/openssl/openssl/commit/edceec7fe0c9a5534ae155c8398c63dd7dd95483
-Patch70: 0070-EVP_PKEY_Q_keygen-Call-OPENSSL_init_crypto-to-init-s.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2130708
+# https://github.com/openssl/openssl/pull/18883
+Patch67: 0067-ppc64le-Montgomery-multiply.patch
 # https://github.com/openssl/openssl/commit/44a563dde1584cd9284e80b6e45ee5019be8d36c
 # https://github.com/openssl/openssl/commit/345c99b6654b8313c792d54f829943068911ddbd
 Patch71: 0071-AES-GCM-performance-optimization.patch
@@ -162,6 +132,38 @@ Patch76: 0076-FIPS-140-3-DRBG.patch
 Patch77: 0077-FIPS-140-3-zeroization.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2114772
 Patch78: 0078-Add-FIPS-indicator-parameter-to-HKDF.patch
+#https://bugzilla.redhat.com/show_bug.cgi?id=2141748
+Patch80: 0080-rand-Forbid-truncated-hashes-SHA-3-in-FIPS-prov.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2142131
+Patch81: 0081-signature-Remove-X9.31-padding-from-FIPS-prov.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2141695
+Patch82: 0082-kbkdf-Add-explicit-FIPS-indicator-for-key-length.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2136250
+Patch83: 0083-hmac-Add-explicit-FIPS-indicator-for-key-length.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2137557
+Patch84: 0084-pbkdf2-Set-minimum-password-length-of-8-bytes.patch
+#https://bugzilla.redhat.com/show_bug.cgi?id=2142121
+Patch85: 0085-FIPS-RSA-disable-shake.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2142087
+Patch88: 0088-signature-Add-indicator-for-PSS-salt-length.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2142087
+Patch89: 0089-PSS-salt-length-from-provider.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2142087
+Patch90: 0090-signature-Clamp-PSS-salt-len-to-MD-len.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2144561
+Patch91: 0091-FIPS-RSA-encapsulate.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2142517
+Patch92: 0092-provider-improvements.patch
+
+# OpenSSL 3.0.8 CVEs
+Patch101: 0101-CVE-2022-4203-nc-match.patch
+Patch102: 0102-CVE-2022-4304-RSA-time-oracle.patch
+Patch103: 0103-CVE-2022-4450-pem-read-bio.patch
+Patch104: 0104-CVE-2023-0215-UAF-bio.patch
+Patch105: 0105-CVE-2023-0216-pkcs7-deref.patch
+Patch106: 0106-CVE-2023-0217-dsa.patch
+Patch107: 0107-CVE-2023-0286-X400.patch
+Patch108: 0108-CVE-2023-0401-pkcs7-md.patch
 
 License: ASL 2.0
 URL: http://www.openssl.org/
@@ -189,7 +191,6 @@ protocols.
 Summary: A general purpose cryptography library with TLS implementation
 Requires: ca-certificates >= 2008-5
 Requires: crypto-policies >= 20180730
-Recommends: openssl-pkcs11%{?_isa}
 
 %description libs
 OpenSSL is a toolkit for supporting cryptography. The openssl-libs
@@ -305,7 +306,8 @@ export HASHBANGPERL=/usr/bin/perl
 	zlib enable-camellia enable-seed enable-rfc3779 enable-sctp \
 	enable-cms enable-md2 enable-rc5 enable-ktls enable-fips\
 	no-mdc2 no-ec2m no-sm2 no-sm4 enable-buildtest-c++\
-	shared  ${sslarch} $RPM_OPT_FLAGS '-DDEVRANDOM="\"/dev/urandom\"" -DREDHAT_FIPS_VERSION="\"%{fips}\""'
+	shared  ${sslarch} $RPM_OPT_FLAGS '-DDEVRANDOM="\"/dev/urandom\"" -DREDHAT_FIPS_VERSION="\"%{fips}\""'\
+	-Wl,--allow-multiple-definition
 
 # Do not run this in a production package the FIPS symbols must be patched-in
 #util/mkdef.pl crypto update
@@ -492,38 +494,116 @@ install -m644 %{SOURCE9} \
 %ldconfig_scriptlets libs
 
 %changelog
+* Wed Feb 08 2023 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.7-5
+- Fixed X.509 Name Constraints Read Buffer Overflow
+  Resolves: CVE-2022-4203
+- Fixed Timing Oracle in RSA Decryption
+  Resolves: CVE-2022-4304
+- Fixed Double free after calling PEM_read_bio_ex
+  Resolves: CVE-2022-4450
+- Fixed Use-after-free following BIO_new_NDEF
+  Resolves: CVE-2023-0215
+- Fixed Invalid pointer dereference in d2i_PKCS7 functions
+  Resolves: CVE-2023-0216
+- Fixed NULL dereference validating DSA public key
+  Resolves: CVE-2023-0217
+- Fixed X.400 address type confusion in X.509 GeneralName
+  Resolves: CVE-2023-0286
+- Fixed NULL dereference during PKCS7 data verification
+  Resolves: CVE-2023-0401
+
+* Wed Jan 11 2023 Clemens Lang <cllang@redhat.com> - 1:3.0.7-4
+- Disallow SHAKE in RSA-OAEP decryption in FIPS mode
+  Resolves: rhbz#2142121
+
+* Thu Jan 05 2023 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.7-3
+- Refactor OpenSSL fips module MAC verification
+  Resolves: rhbz#2157965
+
+* Thu Nov 24 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.7-2
+- Various provider-related imrovements necessary for PKCS#11 provider correct operations
+  Resolves: rhbz#2142517
+- We should export 2 versions of OPENSSL_str[n]casecmp to be compatible with upstream
+  Resolves: rhbz#2133809
+- Removed recommended package for openssl-libs
+  Resolves: rhbz#2093804
+- Adjusting include for the FIPS_mode macro
+  Resolves: rhbz#2083879
+- Backport of ppc64le Montgomery multiply enhancement
+  Resolves: rhbz#2130708
+- Fix explicit indicator for PSS salt length in FIPS mode when used with
+  negative magic values
+  Resolves: rhbz#2142087
+- Update change to default PSS salt length with patch state from upstream 
+  Related: rhbz#2142087
+
+* Tue Nov 22 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.7-1
+- Rebasing to OpenSSL 3.0.7
+  Resolves: rhbz#2129063
+
+* Mon Nov 14 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-44
+- SHAKE-128/256 are not allowed with RSA in FIPS mode
+  Resolves: rhbz#2144010
+- Avoid memory leaks in TLS
+  Resolves: rhbz#2144008
+- FIPS RSA CRT tests must use correct parameters
+  Resolves: rhbz#2144006
+- FIPS-140-3 permits only SHA1, SHA256, and SHA512 for DRBG-HASH/DRBG-HMAC
+  Resolves: rhbz#2144017
+- Remove support for X9.31 signature padding in FIPS mode
+  Resolves: rhbz#2144015
+- Add explicit indicator for SP 800-108 KDFs with short key lengths
+  Resolves: rhbz#2144019
+- Add explicit indicator for HMAC with short key lengths
+  Resolves: rhbz#2144000
+- Set minimum password length for PBKDF2 in FIPS mode
+  Resolves: rhbz#2144003
+- Add explicit indicator for PSS salt length in FIPS mode
+  Resolves: rhbz#2144012
+- Clamp default PSS salt length to digest size for FIPS 186-4 compliance
+  Related: rhbz#2144012
+- Forbid short RSA keys for key encapsulation/decapsulation in FIPS mode
+  Resolves: rhbz#2145170
+
+* Tue Nov 01 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-43
+- CVE-2022-3602: X.509 Email Address Buffer Overflow
+- CVE-2022-3786: X.509 Email Address Buffer Overflow
+  Resolves: CVE-2022-3602
+
+* Wed Oct 26 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-42
+- CVE-2022-3602: X.509 Email Address Buffer Overflow
+  Resolves: CVE-2022-3602 (rhbz#2137723)
+
 * Thu Aug 11 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-41
 - Zeroize public keys as required by FIPS 140-3
-  Resolves: rhbz#2115861
+  Related: rhbz#2102542
 - Add FIPS indicator for HKDF
-  Resolves: rhbz#2118388
+  Related: rhbz#2114772
 
 * Fri Aug 05 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-40
 - Deal with DH keys in FIPS mode according FIPS-140-3 requirements
-  Related: rhbz#2115856
+  Related: rhbz#2102536
 - Deal with ECDH keys in FIPS mode according FIPS-140-3 requirements
-  Related: rhbz#2115857
+  Related: rhbz#2102537
 - Use signature for RSA pairwise test according FIPS-140-3 requirements
-  Related: rhbz#2115858
+  Related: rhbz#2102540
 - Reseed all the parent DRBGs in chain on reseeding a DRBG
-  Related: rhbz#2115859
-- Zeroization according to FIPS-140-3 requirements
-  Related: rhbz#2115861
+  Related: rhbz#2102541
 
 * Mon Aug 01 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-39
 - Use RSA-OAEP in FIPS RSA encryption/decryption FIPS self-test
 - Use Use digest_sign & digest_verify in FIPS signature self test
 - Use FFDHE2048 in Diffie-Hellman FIPS self-test
-  Resolves: rhbz#2112978
+  Resolves: rhbz#2102535
 
 * Thu Jul 14 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-38
 - Fix segfault in EVP_PKEY_Q_keygen() when OpenSSL was not previously
   initialized.
-  Resolves: rhbz#2107530
+  Resolves: rhbz#2103289
 - Improve AES-GCM performance on Power9 and Power10 ppc64le
-  Resolves: rhbz#2103044
+  Resolves: rhbz#2051312
 - Improve ChaCha20 performance on Power10 ppc64le
-  Resolves: rhbz#2103044
+  Resolves: rhbz#2051312
 
 * Tue Jul 05 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-37
 - CVE-2022-2097: AES OCB fails to encrypt some bytes on 32-bit x86
@@ -531,122 +611,123 @@ install -m644 %{SOURCE9} \
 
 * Thu Jun 16 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-36
 - Ciphersuites with RSAPSK KX should be filterd in FIPS mode
-- Related: rhbz#2091994
+- Related: rhbz#2085088
 - FIPS provider should block RSA encryption for key transport.
 - Other RSA encryption options should still be available if key length is enough
-- Related: rhbz#2091977
+- Related: rhbz#2053289
 - Improve diagnostics when passing unsupported groups in TLS
-- Related: rhbz#2086554
+- Related: rhbz#2070197
 - Fix PPC64 Montgomery multiplication bug
-- Related: rhbz#2101346
+- Related: rhbz#2098199
 - Strict certificates validation shouldn't allow explicit EC parameters
-- Related: rhbz#2085521
+- Related: rhbz#2058663
 - CVE-2022-2068: the c_rehash script allows command injection
-- Related: rhbz#2098276
+- Related: rhbz#2098277
 
 * Wed Jun 08 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-35
 - Add explicit indicators for signatures in FIPS mode and mark signature
   primitives as unapproved.
-  Resolves: rhbz#2087234
+  Resolves: rhbz#2087147
 
 * Fri Jun 03 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-34
 - Some OpenSSL test certificates are expired, updating
-- Resolves: rhbz#2095696
+- Resolves: rhbz#2092456
 
 * Thu May 26 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-33
 - CVE-2022-1473 openssl: OPENSSL_LH_flush() breaks reuse of memory
-- Resolves: rhbz#2089443
+- Resolves: rhbz#2089444
 - CVE-2022-1343 openssl: Signer certificate verification returned
   inaccurate response when using OCSP_NOCHECKS
-- Resolves: rhbz#2089439
+- Resolves: rhbz#2087911
 - CVE-2022-1292 openssl: c_rehash script allows command injection
-- Resolves: rhbz#2090361
+- Resolves: rhbz#2090362
 - Revert "Disable EVP_PKEY_sign/EVP_PKEY_verify in FIPS mode"
-  Related: rhbz#2087234
+  Related: rhbz#2087147
 - Use KAT for ECDSA signature tests, s390 arch
-- Resolves: rhbz#2086866
+- Resolves: rhbz#2069235
 
 * Thu May 19 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-32
 - `openssl ecparam -list_curves` lists only FIPS-approved curves in FIPS mode
-- Resolves: rhbz#2091929
+- Resolves: rhbz#2083240
 - Ciphersuites with RSA KX should be filterd in FIPS mode
-- Related: rhbz#2091994
+- Related: rhbz#2085088
 - In FIPS mode, signature verification works with keys of arbitrary size
   above 2048 bit, and only with 1024, 1280, 1536, 1792 bits for keys
   below 2048 bits
-- Resolves: rhbz#2091938
+- Resolves: rhbz#2077884
 
 * Wed May 18 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-31
 - Disable SHA-1 signature verification in FIPS mode
 - Disable EVP_PKEY_sign/EVP_PKEY_verify in FIPS mode
-  Resolves: rhbz#2087234
+  Resolves: rhbz#2087147
 
 * Mon May 16 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-30
 - Use KAT for ECDSA signature tests
-- Resolves: rhbz#2086866
+- Resolves: rhbz#2069235
 
 * Thu May 12 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-29
 - `-config` argument of openssl app should work properly in FIPS mode
-- Resolves: rhbz#2085500
+- Resolves: rhbz#2083274
 - openssl req defaults on PKCS#8 encryption changed to AES-256-CBC
-- Resolves: rhbz#2085499
+- Resolves: rhbz#2063947
 
 * Fri May 06 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-28
 - OpenSSL should not accept custom elliptic curve parameters
-- Resolves rhbz#2085508
+- Resolves rhbz#2066412
 - OpenSSL should not accept explicit curve parameters in FIPS mode
-- Resolves rhbz#2085521
+- Resolves rhbz#2058663
 
 * Fri May 06 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-27
 - Change FIPS module version to include hash of specfile, patches and sources
-  Resolves: rhbz#2082585
+  Resolves: rhbz#2070550
 
 * Thu May 05 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-26
 - OpenSSL FIPS module should not build in non-approved algorithms
-  Resolves: rhbz#2082584
+- Resolves: rhbz#2081378
 
 * Mon May 02 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-25
 - FIPS provider should block RSA encryption for key transport.
 - Other RSA encryption options should still be available
 - Resolves: rhbz#2053289
 
-* Mon May 02 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-24
-- Fix occasional internal error in TLS when DHE is used
-  Resolves: rhbz#2080323
+* Thu Apr 28 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-24
+- Fix regression in evp_pkey_name2type caused by tr_TR locale fix
+  Resolves: rhbz#2071631
 
-* Tue Apr 26 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-23
-- Update missing initialization patch with feedback from upstream
-  Resolves: rhbz#2076654
-
-* Fri Apr 22 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-22
-- Invocation of the missing initialization
-- Resolves: rhbz#2076654
-
-* Wed Apr 20 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-21
+* Wed Apr 20 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-23
 - Fix openssl curl error with LANG=tr_TR.utf8
-- Resolves: rhbz#2076654
+- Resolves: rhbz#2071631
+
+* Mon Mar 28 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-22
+- FIPS provider should block RSA encryption for key transport
+- Resolves: rhbz#2053289
+
+* Tue Mar 22 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-21
+- Fix occasional internal error in TLS when DHE is used
+- Resolves: rhbz#2004915
 
 * Fri Mar 18 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-20
 - Fix acceptance of SHA-1 certificates with rh-allow-sha1-signatures = yes when
   no OpenSSL library context is set
-- Resolves: rhbz#2063306
+- Resolves: rhbz#2065400
 
 * Fri Mar 18 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-19
 - Fix TLS connections with SHA1 signatures if rh-allow-sha1-signatures = yes
-- Resolves: rhbz#2063306
+- Resolves: rhbz#2065400
 
 * Wed Mar 16 2022 Dmitry Belyavskiy <dbelyavs@redhat.com> - 1:3.0.1-18
 - CVE-2022-0778 fix
-- Resolves: rhbz#2062314
+- Resolves: rhbz#2062315
 
-* Thu Mar 10 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-15.1
+* Thu Mar 10 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-17
 - Fix invocation of EVP_PKEY_CTX_set_rsa_padding(RSA_PKCS1_PSS_PADDING) before
   setting an allowed digest with EVP_PKEY_CTX_set_signature_md()
-- Resolves: rhbz#2061607
+- Skipping 3.0.1-16 due to version numbering confusion with the RHEL-9.0 branch
+- Resolves: rhbz#2062640
 
-* Tue Mar 01 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-14.1
+* Tue Mar 01 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-15
 - Allow SHA1 in SECLEVEL 2 if rh-allow-sha1-signatures = yes
-- Resolves: rhbz#2031742
+- Resolves: rhbz#2060510
 
 * Fri Feb 25 2022 Clemens Lang <cllang@redhat.com> - 1:3.0.1-14
 - Prevent use of SHA1 with ECDSA
